@@ -39,7 +39,7 @@ Get-CimInstance -Namespace $storage -ClassName MSFT_Partition |
 $volumes = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' | ForEach-Object {
         $letter = "$($_.DeviceID)".TrimEnd(':')
         # Volumes on disks that aren't listed (mounted VHDs, some Storage Spaces) would point at nothing, so leave them out
-        if ($diskOfLetter.ContainsKey($letter) -and $disks.number -contains $diskOfLetter[$letter]) {
+        if ($diskOfLetter.ContainsKey($letter) -and @($disks | ForEach-Object { $_.number }) -contains $diskOfLetter[$letter]) {
             [pscustomobject]@{
                 letter = $letter
                 label  = "$($_.VolumeName)"
