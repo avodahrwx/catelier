@@ -1,9 +1,15 @@
 # Catelier: a quiet Catppuccin bar for YASB 3. https://github.com/avodahrwx/catelier
+#
+# Your settings (flavor, accent, translucency, corners and spacing) are in themes\catelier.qml.
+# The window manager pill: avodahrwx.komorebi for komorebi, avodahrwx.glazewm for GlazeWM,
+# or WindowsDesktops for neither. Change it on both bars.
+
 update_check: true
 theme: catelier
+
 bars:
   primary-bar:
-    layout: default
+    layout: avodahrwx.taboret
     screens:
       - primary
     edge: top
@@ -14,11 +20,61 @@ bars:
       right: 8
     reserve_space: true
     backdrop: true
+    animation:
+      type: fade
+      duration: 200
     widgets:
-      left:
+      launcher:
+        - Launchpad
+      wm:
+        - KomorebiWorkspaces
+      window:
         - ActiveWindow
-      center:
+      time:
         - Clock
-      right:
+      media:
+        - Media
+        - AudioVisualizer
+      metrics:
+        - Memory
+        - Cpu
+        - Gpu
+        - NetworkTraffic
+      controls:
+        - Systray
+        - Network
+        - Bluetooth
         - Volume
+      status:
+        - Github
+        - Updates
+        - Dnd
+        - Notifications
+      power:
         - PowerMenu
+
+  # Every other screen: a slim bar with the launcher, window manager, window and time
+  secondary-bar:
+    layout: avodahrwx.taboret
+    screens:
+      - "*"
+    edge: top
+    thickness: 32
+    margin:
+      top: 8
+      left: 8
+      right: 8
+    reserve_space: true
+    backdrop: true
+    animation:
+      type: fade
+      duration: 200
+    widgets:
+      launcher:
+        - Launchpad
+      wm:
+        - KomorebiWorkspaces
+      window:
+        - ActiveWindow
+      time:
+        - Clock
