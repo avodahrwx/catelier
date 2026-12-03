@@ -28,7 +28,7 @@ bars:
       launcher:
         - Launchpad
       wm:
-        - KomorebiWorkspaces
+        - avodahrwx.komorebi
       window:
         - ActiveWindow
       time:
@@ -77,7 +77,7 @@ bars:
       launcher:
         - Launchpad
       wm:
-        - KomorebiWorkspaces
+        - avodahrwx.komorebi
       window:
         - ActiveWindow
       time:
