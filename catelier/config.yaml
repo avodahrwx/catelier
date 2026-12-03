@@ -41,6 +41,7 @@ bars:
         - Memory
         - Cpu
         - Gpu
+        - avodahrwx.drives
         - NetworkTraffic
       controls:
         - Systray
