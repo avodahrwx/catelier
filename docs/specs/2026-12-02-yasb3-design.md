@@ -1,6 +1,6 @@
 # Catelier for YASB 3: design spec
 
-Status: draft for review, 2026-12-02
+Status: approved 2026-12-02. Implementation plan: [docs/plans/2026-12-02-yasb3-implementation.md](../plans/2026-12-02-yasb3-implementation.md)
 
 YASB 3 replaces YASB 2's Python widgets and CSS with QML. It can't read a YASB 2 config, so Catelier needs a new version.
 This spec covers the settings, the theme, the layout, the config, the widget copies, and three widgets of our own:
