@@ -1,0 +1,17 @@
+import QtQuick
+import Yasb.Widgets
+
+// YASB's NetworkTraffic at Catelier's third level. Its graph and tab colors were fixed; here they come from the
+// flavor (sky down, mauve up, green for the internet) and the theme's cards. It has its own tooltip.
+NetworkTraffic {
+    settings {
+        textColor: theme.colors.textTertiary
+        downColor: theme["purrlescence"]?.palette?.sky ?? theme.colors.accent
+        upColor: theme["purrlescence"]?.palette?.mauve ?? theme.colors.accent
+        internetColor: theme["purrlescence"]?.palette?.green ?? theme.colors.success
+        tabColor: theme.colors.card
+        tabBorderColor: theme.colors.cardBorder
+        detailColor: theme.colors.card
+        detailBorderColor: theme.colors.cardBorder
+    }
+}
