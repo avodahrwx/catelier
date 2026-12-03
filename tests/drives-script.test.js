@@ -5,6 +5,8 @@ const path = require("node:path")
 const { spawnSync } = require("node:child_process")
 const { config } = require("./helpers/yasb")
 
+const busTypes = ["Unknown", "SCSI", "ATAPI", "ATA", "1394", "SSA", "Fibre Channel", "USB", "RAID", "iSCSI", "SAS", "SATA",
+    "SD", "MMC", "File Backed Virtual", "Storage Spaces", "NVMe", "SCM", "UFS"]
 const script = path.join(config, "widgets", "avodahrwx.drives", "drives.ps1")
 
 test("drives.ps1 prints this PC's disks and volumes", () => {
@@ -21,6 +23,8 @@ test("drives.ps1 prints this PC's disks and volumes", () => {
         assert.equal(typeof disk.number, "number")
         assert.equal(typeof disk.model, "string")
         assert.ok(["Healthy", "Warning", "Unhealthy", "Unknown"].includes(disk.health), disk.health)
+        assert.ok(["HDD", "SSD", "SCM", "Unspecified"].includes(disk.mediaType), disk.mediaType)
+        assert.ok(busTypes.includes(disk.busType), disk.busType)
         assert.ok(disk.size > 0)
     }
     const numbers = data.disks.map(disk => disk.number)
