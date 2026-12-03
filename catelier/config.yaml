@@ -33,6 +33,7 @@ bars:
         - ActiveWindow
       time:
         - Clock
+        - ClockDate
       media:
         - Media
         - AudioVisualizer
@@ -80,3 +81,4 @@ bars:
         - ActiveWindow
       time:
         - Clock
+        - ClockDate
