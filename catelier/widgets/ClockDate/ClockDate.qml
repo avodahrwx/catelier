@@ -2,7 +2,8 @@ import QtQuick
 import Yasb.Widgets
 import "../../lib"
 
-// A second YASB Clock with the date, a step dimmer than the time. It opens the same calendar
+// A second YASB Clock with the date, dimmer and smaller than the time: 2026-12-03, or Thu 3 Dec after a right click.
+// It opens the same calendar
 Clock {
     id: clockDate
 
@@ -11,7 +12,10 @@ Clock {
     color: clockDate.bar.theme.colors.textSecondary
 
     settings {
-        format: "ddd d MMM"
+        format: "yyyy-MM-dd"
+        alternateFormat: "ddd d MMM"
+        font.pixelSize: 12
+        font.weight: Font.Normal
     }
 
     Timer {

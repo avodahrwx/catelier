@@ -29,8 +29,9 @@ Item {
         required property Theme theme
         readonly property var purr: theme["purrlescence"] ?? null
 
-        // "auto": only while komorebi is stopped or paused, when its buttons are needed. Or "always" or "never"
-        property string showControl: "auto"
+        // "always": on the bar, so komorebi can be stopped, reloaded or paused at any time. "auto" shows it only while
+        // komorebi is stopped or paused, and "never" hides it
+        property string showControl: "always"
         // "auto": only while komorebi runs, isn't paused, and the active workspace tiles. Or "always" or "never"
         property string showLayout: "auto"
         // Layouts in the layout menu, as komorebic names them
@@ -42,11 +43,13 @@ Item {
         property list<string> stopArgs: ["stop"]
         property list<string> reloadArgs: ["reload-configuration"]
         property list<string> pauseArgs: ["toggle-pause"]
-        // Workspace buttons, passed to YASB's KomorebiWorkspaces. Labels can use {index} and {name}
+        // Workspace buttons, passed to YASB's KomorebiWorkspaces. Labels can use {name}, {index} and {monitor_index}.
+        // {name} is the workspace's name in komorebi.json, or its number when it has none; {index} starts again on
+        // each monitor
         property bool hideEmptyWorkspaces: false
-        property string emptyLabel: "{index}"
-        property string populatedLabel: "{index}"
-        property string activeLabel: "{index}"
+        property string emptyLabel: "{name}"
+        property string populatedLabel: "{name}"
+        property string activeLabel: "{name}"
         property bool enableScrollSwitching: true
         property real emptyOpacity: 0.55
         property int workspacePaddingX: purr?.workspacePaddingX ?? 8

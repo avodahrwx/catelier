@@ -290,7 +290,7 @@ A `BarBase` with one `WidgetSlot` per pill, so `config.yaml` decides what goes i
 | `media` | Media, AudioVisualizer |
 | `metrics` | Memory, Cpu, Gpu, Drives, NetworkTraffic |
 | `controls` | Systray, Network, Bluetooth, Volume, amnweb.controlcenter |
-| `status` | Github, Updates, Dnd, Notifications |
+| `status` | Updates, Github, Notifications |
 | `power` | PowerMenu |
 
 Sizes below are at the defaults, `radius: 8` and `density: "relaxed"`. Both settings change them as their tables show.
@@ -353,25 +353,24 @@ theme values, never hex colors, so they follow the flavor and accent.
 
 | Widget | Level | Catelier's changes |
 | --- | --- | --- |
-| Launchpad | 2 | Icon in `textSecondary` |
-| ActiveWindow | 1 | `maxLength` tuned, app icon on |
-| Clock | 1 | Time only, tabular figures |
-| ClockDate (a second Clock) | 2 | `format: "ddd d MMM"`; opens the same calendar |
+| Launchpad | 2 | Icon ❖ (U+2756) in `textSecondary`, from Segoe UI Symbol, since Segoe Fluent Icons has no such glyph |
+| ActiveWindow | 1 | `maxLength` tuned, app icon on, `monitorExclusive: true` (the window on this bar's monitor) |
+| Clock | 1 | Time only, tabular figures, 14 px bold |
+| ClockDate (a second Clock) | 2 | `format: "yyyy-MM-dd"`, `alternateFormat: "ddd d MMM"` (right click), 12 px; opens the same calendar |
 | Media | 2 | `activeColor` (hard-coded green) → accent |
 | AudioVisualizer | 3 | `color` → `textTertiary` |
 | Memory, Cpu | 3 | Label and icon in `textTertiary`, tabular figures, graphs in accent |
 | Gpu | 3 | As above; `temperatureColor` (hard-coded orange) → warning |
 | NetworkTraffic | 3 | `downColor`, `upColor`, `internetColor` (hard-coded) → sky, mauve, green; `tabColor`, `tabBorderColor`, `detailColor`, `detailBorderColor` (hard-coded) → `card`, `cardBorder` |
-| Systray, Network, Bluetooth, Volume | 2 | Icons in `textSecondary` |
-| amnweb.controlcenter | 2 | Icon in `textSecondary`; check its popup for hard-coded colors |
+| Systray, Network, Bluetooth, Volume | 2 | Icons in `textSecondary`; a hairline (overlay0 at 35%) between the tray and Network, as in YASB 2 |
+| amnweb.controlcenter | 2 | Sliders icon (U+E9E9) in `textSecondary`; check its popup for hard-coded colors |
 | Github | 2 | `hideEmpty: true`; `badgeColor` (hard-coded) → warning, as in YASB 2; `unreadColor` (hard-coded) → accent |
 | Updates | 2 | `hideWhenNone: true`, warning color when updates wait |
-| Dnd | 2 | Off: `textSecondary`. On: accent, since do not disturb is a focus mode |
 | Notifications | 2 | `badgeColor` (hard-coded red) → warning |
 | WindowsDesktops | 1 | Only when it's in the `wm` slot; colors as the workspace widgets |
 | PowerMenu | | Icon in `critical`. Its full-screen menu stays white over the darkened screen, as YASB intends |
 
-New compared to YASB 2: Updates and Dnd in the status pill. The control center moves from our own config to amnweb's
+New compared to YASB 2: Updates in the status pill. Do not disturb isn't on the bar: the Notifications popup has it. The control center moves from our own config to amnweb's
 addon, which covers the same controls.
 
 Several built-in widgets hard-code colors, as the table notes, so a theme alone can't make them match. See
@@ -410,9 +409,9 @@ One widget for the `wm` pill, with three parts, in this order:
 ### Settings
 
 ```qml
-// "auto": only while komorebi is stopped or paused, when its buttons are needed.
-// "always" or "never"
-property string showControl: "auto"
+// "always", so komorebi can be stopped, reloaded or paused at any time. "auto": only while
+// komorebi is stopped or paused. "never" hides it
+property string showControl: "always"
 // "auto": only while komorebi runs, isn't paused, and the active workspace tiles.
 // "always" or "never"
 property string showLayout: "auto"
@@ -446,7 +445,7 @@ Running isn't colored, because color means a state that needs you. Accent stays 
 | Running, monocle | Hidden | Shown, monocle drawing | Shown |
 | Running, workspace doesn't tile | Hidden | Hidden | Shown |
 
-`always` and `never` override the `auto` column. With `showControl: "never"` and komorebi stopped, the widget has
+The table shows `auto`. `always`, Catelier's default for the control, and `never` override its column. With `showControl: "never"` and komorebi stopped, the widget has
 nothing to show, and the pill disappears.
 
 If `komorebic` can't be found, komorebi isn't installed: the widget hides entirely, whatever the settings say, so a

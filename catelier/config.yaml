@@ -50,9 +50,8 @@ bars:
         - Volume
         - CatelierControls
       status:
-        - Github
         - Updates
-        - Dnd
+        - Github
         - Notifications
       power:
         - PowerMenu

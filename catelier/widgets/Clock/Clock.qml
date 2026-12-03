@@ -2,7 +2,8 @@ import QtQuick
 import Yasb.Widgets
 import "../../lib"
 
-// YASB's Clock with the time, at Catelier's first level. The theme's bar font has tabular figures, so the width holds
+// YASB's Clock with the time, at Catelier's first level, bold and a size up from the bar's font. The theme's bar font
+// has tabular figures, so the width holds
 Clock {
     id: clock
 
@@ -10,6 +11,8 @@ Clock {
 
     settings {
         format: "HH:mm"
+        font.pixelSize: 14
+        font.weight: Font.Bold
     }
 
     Timer {

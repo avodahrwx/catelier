@@ -130,13 +130,13 @@ Komorebi:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `showControl` | `"auto"` | The state icon: only while komorebi is stopped or paused, or `"always"` or `"never"` |
+| `showControl` | `"always"` | The state icon, which opens Start or Stop, Reload and Pause. `"auto"` shows it only while komorebi is stopped or paused, and `"never"` hides it |
 | `showLayout` | `"auto"` | The layout drawing: only while komorebi runs, isn't paused and the workspace tiles, or `"always"` or `"never"` |
 | `layouts` | bsp, columns, rows, grid, scrolling, vertical-stack, horizontal-stack, ultrawide-vertical-stack, right-main-vertical-stack | The layouts in the menu, as komorebic names them |
 | `komorebic` | `"komorebic"` | The program, or its full path |
 | `startArgs`, `stopArgs`, `reloadArgs`, `pauseArgs` | `["start"]`, `["stop"]`, `["reload-configuration"]`, `["toggle-pause"]` | What each popup button passes to komorebic |
 | `hideEmptyWorkspaces` | `false` | Hide workspaces with no windows |
-| `emptyLabel`, `populatedLabel`, `activeLabel` | `"{index}"` | Workspace labels; `{index}` and `{name}` work |
+| `emptyLabel`, `populatedLabel`, `activeLabel` | `"{name}"` | Workspace labels. `{name}` is the name in komorebi.json, or the number when a workspace has none; `{index}` counts from 1 on each monitor |
 | `enableScrollSwitching` | `true` | Scroll over the workspaces to switch |
 | `emptyOpacity` | `0.55` | How faint empty workspaces are |
 
