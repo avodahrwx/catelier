@@ -7,6 +7,8 @@ Launchpad {
     id: launchpad
 
     settings {
+        // No hotkey by default: YASB's alt+l clashes with the alt+h/j/k/l focus keys many tiling setups use. Set one here, such as "win+a"
+        hotkey: ""
         textColor: theme.colors.textSecondary
         groupRadius: (theme["purrlescence"]?.radius ?? 8) * 1.5
         tilePadding: theme["purrlescence"]?.compact ? 24 : 32
