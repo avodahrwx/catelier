@@ -51,7 +51,10 @@ Item {
         name: pill.name
         bar: pill.bar
         x: pill.ends
+        // A pill cut short by maxWidth cuts its widgets off one end padding before its edge
+        width: Math.max(0, pill.width - 2 * pill.ends)
         height: pill.height
+        clip: true
         spacing: pill.purr?.widgetSpacing ?? 12
     }
 

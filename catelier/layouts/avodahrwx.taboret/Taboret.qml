@@ -99,5 +99,8 @@ BarBase {
         name: "media"
         bar: taboret
         x: taboret.before(metricsPill, width)
+        // On a narrow bar the pills to its right can't move, so this one gives way: it stops one gap short of the time
+        maxWidth: Math.max(0, (metricsPill.width > 0 ? metricsPill.x - taboret.gap : metricsPill.x)
+            - taboret.after(timePill))
     }
 }

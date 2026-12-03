@@ -4,8 +4,10 @@
 
 .DESCRIPTION
     One ZIP for each addon: the config (the whole catelier folder), the theme, the layout and the three widgets. Each
-    holds its files at the top, as yasb-addons expects. YASB's logs, and files or folders whose names start with a
-    dot (such as .env), are left out. Run the tests first: node --test
+    holds its files at the top, as yasb-addons expects. Only files Git tracks go in, because the catelier folder is
+    also the live config and holds logs, keys and other local files. Files or folders whose names start with a dot,
+    and YASB's logs, are left out too. The build stops if a tracked file in an addon's folder is modified, so a dirty
+    working copy can't ship: commit first. Run the tests first: node --test
 
     Before zipping, each manifest is checked: the title is 50 characters or fewer, the description is one line of 200
     characters or fewer, the version is a whole number from 1, the release date is YYYY-MM-DD and not in the future,
@@ -137,6 +139,32 @@ function Find-CheckTool {
     [pscustomobject]@{ Python = $python; CheckPy = $checkPy; Yasb = $yasb }
 }
 
+function Get-TrackedFile {
+    param([string]$Source)
+
+    $relative = $Source.Substring($repo.Length + 1).Replace('\', '/')
+    $dirty = @(git -C $repo status --porcelain --untracked-files=no -- $relative)
+    if ($LASTEXITCODE -ne 0) {
+        throw "git status failed for $relative"
+    }
+    if ($dirty.Count -gt 0) {
+        throw "$relative has uncommitted changes, so it can't be built:`n$($dirty -join "`n")"
+    }
+    $listed = git -C $repo ls-files -z -- $relative
+    if ($LASTEXITCODE -ne 0) {
+        throw "git ls-files failed for $relative"
+    }
+    foreach ($path in @(($listed -join '') -split "`0" | Where-Object { $_ })) {
+        $full = Join-Path $repo ($path -replace '/', '\')
+        $inside = $full.Substring($Source.Length + 1)
+        $hidden = @($inside -split '\\' | Where-Object { $_.StartsWith('.') })
+        $name = Split-Path $full -Leaf
+        if ($hidden.Count -eq 0 -and $name -notlike '*.log' -and $name -notlike '*.log.*') {
+            Get-Item -LiteralPath $full
+        }
+    }
+}
+
 foreach ($id in $addons.Keys) {
     Test-Manifest -Id $id -Source $addons[$id]
 }
@@ -157,11 +185,7 @@ foreach ($id in $addons.Keys) {
     $source = $addons[$id]
     $manifest = Get-Content (Join-Path $source 'manifest.json') -Raw | ConvertFrom-Json
 
-    $files = @(Get-ChildItem $source -Recurse -File | Where-Object {
-            $relative = $_.FullName.Substring($source.Length + 1)
-            $hidden = @($relative -split '\\' | Where-Object { $_.StartsWith('.') })
-            $hidden.Count -eq 0 -and $_.Name -notlike '*.log' -and $_.Name -notlike '*.log.*'
-        })
+    $files = @(Get-TrackedFile $source)
 
     $stage = Join-Path $dist $id
     $zip = Join-Path $dist "$id.zip"

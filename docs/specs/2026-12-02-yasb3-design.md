@@ -88,8 +88,9 @@ All published to yasb-addons under the `avodahrwx` login.
 | Drives | `avodahrwx.drives` | widget | The Drives widget |
 
 The names follow the studio idea: Catelier is the atelier, Taboret the artist's stand that holds the tools, and
-Purrlescence a pearlescent finish. Purrlescence and Taboret don't say Catppuccin, so each addon's title and
-description do, for people searching the Addons window: "Purrlescence: Catppuccin, all four flavors" and the like.
+Purrlescence a pearlescent finish. Purrlescence's name doesn't say Catppuccin, so its title does, for people searching
+the Addons window: "Purrlescence: Catppuccin, every flavor". Taboret is a layout and is found by what it does: its
+title is "Taboret: a bar of pills".
 
 The theme alone already changes every popup, because built-in widgets take their colors from the theme. The emphasis
 levels and the fixes for hard-coded colors (see [Widget copies](#widget-copies)) need the widget copies, so the full
@@ -155,7 +156,8 @@ One number sets every corner, scaled so the shapes stay in proportion:
 | --- | --- | --- |
 | Bar, popups, menus | 8 | `radius` |
 | Pills | 6 | `radius × 0.75`, at most half the pill's height |
-| Items inside pills and popups (workspace buttons, rows, cards) | 4 | `radius ÷ 2` |
+| Items inside pills and popups (workspace buttons, rows) | 4 | `radius ÷ 2` |
+| Cards in the Drives popup, and the Control Center's tiles and cards | 8 | `radius`, in full |
 
 At 16 or more, pills become capsules. At 0 everything is square.
 
@@ -199,7 +201,7 @@ Frappé and Macchiato map like Mocha. Latte trades shades for contrast, as it do
 | `colors.text` | text | text | Level 1: time, focused workspace, window title |
 | `colors.textSecondary` | subtext0 | subtext1 | Level 2: media, controls, status icons |
 | `colors.textTertiary` | overlay1 | subtext0 | Level 3: metrics |
-| `colors.textDisabled` | overlay0 | overlay2 | Empty workspaces, disabled items |
+| `colors.textDisabled` | overlay0 | overlay2 | Disabled items |
 | `colors.textOnAccent` | crust | base | Text on accent fills |
 | `colors.background` | mantle | base | Popups |
 | `bar.background` | crust | crust | The bar |
@@ -337,7 +339,8 @@ The `wm` slot holds one widget, on both bars. Changing that one line in `config.
 | GlazeWM | `avodahrwx.glazewm` | Workspaces, tiling direction, binding mode |
 | Neither | `WindowsDesktops` | Windows' virtual desktops |
 
-Each is themed the same way: focused in accent, populated level 2, empty `textDisabled`.
+Each is themed the same way: focused in accent, populated level 2. YASB's `KomorebiWorkspaces` has no text color for
+each state, so empty workspaces are dimmed with `emptyOpacity` (0.55) instead of `textDisabled`.
 
 A Komorebi or GlazeWM widget left in place on a PC without that window manager hides itself, so the bar still works.
 The README's "Window managers" section replaces `docs/glazewm.md`.
@@ -397,9 +400,10 @@ One widget for the `wm` pill, with three parts, in this order:
   Stop, Reload, and Pause or Resume buttons.
 - **Layout:** a small drawing of the active workspace's layout, made of rectangles, since Segoe Fluent Icons has no
   layout glyphs. Click opens a menu of layouts, each with its drawing and name, the current one marked. Middle-click
-  toggles monocle.
+  toggles monocle. The menu is a `Popup.Item` menu inside a frameless window of its own, because Qt sized
+  `Popup.Window` menus wrongly on monitors with mixed DPI. It acts on the workspace shown on the bar's own monitor.
 - **Workspaces:** YASB's own `KomorebiWorkspaces`, embedded with Catelier's options. The focused workspace is level 1,
-  populated ones level 2, empty ones `textDisabled`. Its offline label is off (`hideIfOffline: true`), because the
+  populated ones level 2, empty ones dimmed with `emptyOpacity`. Its offline label is off (`hideIfOffline: true`), because the
   control part reports a stopped komorebi.
 
 ### Settings

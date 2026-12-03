@@ -13,6 +13,9 @@ Gpu {
 
     CatelierTooltip {
         bar: gpu.bar
-        text: gpu.format(qsTr("GPU {info[utilization]:.0f}% · {info[temp]} °C · {info[mem_used]} of {info[mem_total]}"))
+        // A card without a temperature sensor reports 0, so the temperature is left out then, as in YASB's popup
+        text: gpu.format(Number(gpu.format("{info[temp]}")) > 0
+            ? qsTr("GPU {info[utilization]:.0f}% · {info[temp]} °C · {info[mem_used]} of {info[mem_total]}")
+            : qsTr("GPU {info[utilization]:.0f}% · {info[mem_used]} of {info[mem_total]}"))
     }
 }

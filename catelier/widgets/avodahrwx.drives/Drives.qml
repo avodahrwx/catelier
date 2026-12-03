@@ -133,6 +133,9 @@ Item {
         : report.state === "warning" ? settings.warningColor : settings.textColor
     readonly property string summary: report.state === "ok" ? qsTr("Drives healthy") : Logic.firstReason(report)
     readonly property string scriptPath: localPath(Qt.resolvedUrl("drives.ps1"))
+    // Windows PowerShell by its full path, so a program named powershell.exe elsewhere on PATH is never run
+    readonly property string powershell: (Environment.value("SystemRoot") || "C:\\Windows")
+        + "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
 
     function localPath(url: var): string {
         return decodeURIComponent(String(url).replace(/^file:\/\/\//, "")).replace(/\//g, "\\")
@@ -267,7 +270,7 @@ Item {
     Process {
         id: windowsReader
 
-        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", root.scriptPath]
+        command: [root.powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", root.scriptPath]
         format: "json"
         timeout: 30000
         interval: popup.visible ? root.settings.popupInterval : root.settings.updateInterval

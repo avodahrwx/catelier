@@ -304,10 +304,12 @@ Item {
         onTriggered: root.settled = true
     }
 
-    // The menu belongs to the layout part, so it goes when that part does
+    // The menu belongs to the layout part and the popup to the control part, so each goes when its part does
     onPartsChanged: {
         if (!parts.layout && openMenu)
             openMenu.close()
+        if (!parts.control && popup.visible)
+            popup.close()
     }
 
     Process {
@@ -345,6 +347,7 @@ Item {
             height: parent.height
             clip: true
             Accessible.role: Accessible.Button
+            Accessible.ignored: !root.parts.control
             Accessible.name: qsTr("komorebi: %1").arg(root.stateText)
             Accessible.onPressAction: root.togglePopup()
 
@@ -384,6 +387,7 @@ Item {
             height: parent.height
             clip: true
             Accessible.role: Accessible.Button
+            Accessible.ignored: !root.parts.layout
             Accessible.name: qsTr("Layout: %1").arg(root.layoutName)
             Accessible.onPressAction: root.toggleLayoutMenu()
 

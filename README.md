@@ -22,7 +22,7 @@ There are three levels of emphasis. The time, focused workspace and active windo
 
 Color carries state. The accent marks focus, peach marks something waiting for you (GitHub notifications, waiting updates, a binding mode), and red marks a critical reading or the power button. Everything else is neutral.
 
-Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget has a tooltip, and Volume, GitHub and Notifications use Catelier's own.
+Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget except the audio visualizer has a tooltip.
 
 <p>
   <img src="images/drives.png" height="200" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
@@ -62,7 +62,7 @@ To use only part of Catelier with your own bar, install that part instead:
 
 ## Settings
 
-Your settings are in `themes\catelier.qml` in your config folder (`%USERPROFILE%\.config\yasb`). The bar changes as soon as you save it, and updating Catelier leaves it alone.
+Your settings are in `themes\catelier.qml` in your config folder (`%USERPROFILE%\.config\yasb`). The bar changes as soon as you save it. Updating the Catelier config addon replaces the whole config folder, this file included. YASB first saves the old folder as a ZIP in `%USERPROFILE%\.config\yasb-backups`, and keeps `.env`, `.git` and the logs in place. Updating Purrlescence or a widget addon keeps `themes\catelier.qml`.
 
 ```qml
 import "avodahrwx.purrlescence"
@@ -122,11 +122,41 @@ The `wm` pill holds one widget. Change it on both bars in `config.yaml`:
 
 The komorebi and GlazeWM widgets hide themselves on a PC without that window manager, so the rest of the bar still works. The komorebi layout menu acts on the workspace shown on that bar's own monitor.
 
+### Window manager settings
+
+Change these as in [Changing a widget's options](#changing-a-widgets-options): wrap the widget in one of your own, for example `widgets\MyKomorebi\MyKomorebi.qml` with `import "../avodahrwx.komorebi" as Addon` and `Addon.Komorebi { settings { ... } }`, then put `MyKomorebi` in the `wm` slot. The GlazeWM widget works the same way with `Addon.Glazewm`.
+
+Komorebi:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `showControl` | `"auto"` | The state icon: only while komorebi is stopped or paused, or `"always"` or `"never"` |
+| `showLayout` | `"auto"` | The layout drawing: only while komorebi runs, isn't paused and the workspace tiles, or `"always"` or `"never"` |
+| `layouts` | bsp, columns, rows, grid, scrolling, vertical-stack, horizontal-stack, ultrawide-vertical-stack, right-main-vertical-stack | The layouts in the menu, as komorebic names them |
+| `komorebic` | `"komorebic"` | The program, or its full path |
+| `startArgs`, `stopArgs`, `reloadArgs`, `pauseArgs` | `["start"]`, `["stop"]`, `["reload-configuration"]`, `["toggle-pause"]` | What each popup button passes to komorebic |
+| `hideEmptyWorkspaces` | `false` | Hide workspaces with no windows |
+| `emptyLabel`, `populatedLabel`, `activeLabel` | `"{index}"` | Workspace labels; `{index}` and `{name}` work |
+| `enableScrollSwitching` | `true` | Scroll over the workspaces to switch |
+| `emptyOpacity` | `0.55` | How faint empty workspaces are |
+
+GlazeWM:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `serverUri` | `"ws://localhost:6123"` | GlazeWM's IPC server |
+| `showBindingMode` | `"auto"` | The binding mode: only while one is on, or `"always"` or `"never"` |
+| `showDirection` | `"auto"` | The tiling direction: while GlazeWM runs, or `"always"` or `"never"` |
+| `monitorExclusive` | `true` | Show only the workspaces of this bar's monitor |
+| `enableScrollSwitching` | `true` | Scroll over the workspaces to switch |
+
+Both widgets also have options for colors, spacing and popup sizes; they are in the `Settings` component at the top of `Komorebi.qml` and `Glazewm.qml`.
+
 The GlazeWM widget hasn't been tested with GlazeWM running, because I use komorebi. It hides itself while GlazeWM isn't running. If you try it, expect rough edges. With GlazeWM, turn off its own bar: in GlazeWM's `config.yaml`, remove the `zebar` entry from `general.startup_commands`.
 
 ## Drives
 
-The drives widget shows how full C: is, and its popup lists every disk with its health and every volume with a usage bar. It reads Windows with no admin rights, and refreshes every 60 seconds, or every 5 seconds while its popup is open. The icon turns peach or red when a disk is too hot, wearing out or reported unhealthy, or a volume is nearly full.
+The drives widget shows how full C: is, and its popup lists every disk with its health and every volume with a usage bar. Removable drives such as USB sticks and SD cards aren't listed. It reads Windows with no admin rights, and refreshes every 60 seconds, or every 5 seconds while its popup is open. The icon turns peach or red when a disk is too hot, wearing out or reported unhealthy, or a volume is nearly full.
 
 For temperatures, life left, spare area, hours on and data written, run [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) as administrator and turn on **Options → Remote Web Server → Run**. The widget reads its web server on `localhost:8085` and finds each drive on its own, so there are no sensor IDs to set. Without LibreHardwareMonitor, you still get space and Windows' health status.
 
