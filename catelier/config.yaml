@@ -18,6 +18,7 @@ bars:
       top: 8
       left: 8
       right: 8
+      bottom: 8
     reserve_space: true
     always_on_top: false
     backdrop: true
@@ -67,6 +68,7 @@ bars:
       top: 8
       left: 8
       right: 8
+      bottom: 8
     reserve_space: true
     always_on_top: false
     backdrop: true
