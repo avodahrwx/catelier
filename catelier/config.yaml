@@ -47,6 +47,7 @@ bars:
         - Network
         - Bluetooth
         - Volume
+        - CatelierControls
       status:
         - Github
         - Updates
