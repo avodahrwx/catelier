@@ -18,9 +18,9 @@ Important information is brighter and heavier so it catches your eye, and everyt
 
 The bar floats at the top of the screen, 40 px thick, and doesn't stay on top of other windows. Widgets are grouped into rounded pills: launcher, window manager, active window, time, media, system metrics, controls, status and power. A pill with nothing to show disappears.
 
-There are three levels of emphasis. The time, focused workspace and active window title use the brightest text. Media, controls and status icons are a step dimmer. Metrics are dimmest, so they're there when you look and quiet when you don't.
+There are three levels of emphasis. The time, focused workspace and active window title use the brightest text. Media, controls and status icons are a step dimmer. Metrics are dimmest, and you read them only when you look for them.
 
-Color carries state. The accent marks focus, peach marks something waiting for you (GitHub notifications, updates, a binding mode), and red marks a critical reading or the power button. Everything else is neutral. Updates turns peach while updates wait.
+Color carries state. The accent marks focus, peach marks something waiting for you (GitHub notifications, waiting updates, a binding mode), and red marks a critical reading or the power button. Everything else is neutral.
 
 Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget has a tooltip, and Volume, GitHub and Notifications use Catelier's own.
 
@@ -133,12 +133,12 @@ For temperatures, life left, spare area, hours on and data written, run [LibreHa
 | Check | Warning | Critical |
 | --- | --- | --- |
 | Windows' health status | Warning | Unhealthy |
-| NVMe temperature | The drive's own warning temperature, or 70 °C | The drive's own critical temperature, or 80 °C |
-| SATA SSD temperature | 60 °C | 70 °C |
-| Hard drive temperature | 50 °C | 55 °C |
+| NVMe temperature | At or above the drive's own warning temperature, or 70 °C | At or above the drive's own critical temperature, or 80 °C |
+| SATA SSD temperature | At or above 60 °C | At or above 70 °C |
+| Hard drive temperature | At or above 50 °C | At or above 55 °C |
 | Life left | Below 20% | Below 10% |
-| NVMe spare area | Within 10 points of the drive's threshold | At or below it |
-| Volume used | 90% | 95% |
+| NVMe spare area | Less than 10 points above the drive's threshold | At or below it |
+| Volume used | At or above 90% | At or above 95% |
 
 Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit is an option you can change, as in [Changing a widget's options](#changing-a-widgets-options).
 
@@ -146,13 +146,13 @@ Hours on and data written are shown but never warn, since age alone doesn't mean
 
 Catelier is the bar in my own desktop setup. These are the projects around it:
 
-- [dotfiles-windows](https://github.com/simsrw73/dotfiles-windows): My whole Windows setup, managed with chezmoi: `~/.config`, the PowerShell profile, apps, keys and secrets. The other projects here are either used by it or published from it.
-- [w11dwm-config](https://github.com/simsrw73/w11dwm-config): The keyboard-driven tiling desktop (komorebi, AutoHotkey, yasb, Flow Launcher, wpm), copied out of dotfiles-windows to share and discuss. Its key bindings, app launcher and window switcher are built on Legend.ahk.
-- [Legend.ahk](https://github.com/simsrw73/Legend.ahk): An AutoHotkey v2 library: an Alt+/ overlay of the shortcuts for the app you're in, which-key style chord menus, pickers and a window switcher. It runs the keys in w11dwm-config and dotfiles-windows.
-- [DotForge](https://github.com/simsrw73/DotForge): A PowerShell module that installs and configures command-line tools: XDG paths, fzf pickers, completions, shell hooks. The PowerShell profile in dotfiles-windows loads it, and it sets up Starship to read the starship-p9cat config.
-- [starship-p9cat](https://github.com/simsrw73/starship-p9cat): A Starship prompt in the powerlevel9k style, in Catppuccin colors. It's the prompt in dotfiles-windows, and a port of the CatPow theme from poshcat.omp.
-- [poshcat.omp](https://github.com/simsrw73/poshcat.omp): Catppuccin themes for Oh My Posh, including CatPow, a powerlevel10k-style theme. It was my prompt before Starship; starship-p9cat carries CatPow over.
-- [zenppuccin](https://github.com/simsrw73/zenppuccin): A Catppuccin theme for Zen Browser, in all four flavors with your choice of accent and optional translucency.
+- [dotfiles-windows](https://github.com/avodahrwx/dotfiles-windows): My whole Windows setup, managed with chezmoi: `~/.config`, the PowerShell profile, apps, keys and secrets. The other projects here are either used by it or published from it.
+- [w11dwm-config](https://github.com/avodahrwx/w11dwm-config): The keyboard-driven tiling desktop (komorebi, AutoHotkey, yasb, Flow Launcher, wpm), copied out of dotfiles-windows to share and discuss. Its key bindings, app launcher and window switcher are built on Legend.ahk.
+- [Legend.ahk](https://github.com/avodahrwx/Legend.ahk): An AutoHotkey v2 library: an Alt+/ overlay of the shortcuts for the app you're in, which-key style chord menus, pickers and a window switcher. It runs the keys in w11dwm-config and dotfiles-windows.
+- [DotForge](https://github.com/avodahrwx/DotForge): A PowerShell module that installs and configures command-line tools: XDG paths, fzf pickers, completions, shell hooks. The PowerShell profile in dotfiles-windows loads it, and it sets up Starship to read the starship-p9cat config.
+- [starship-p9cat](https://github.com/avodahrwx/starship-p9cat): A Starship prompt in the powerlevel9k style, in Catppuccin colors. It's the prompt in dotfiles-windows, and a port of the CatPow theme from poshcat.omp.
+- [poshcat.omp](https://github.com/avodahrwx/poshcat.omp): Catppuccin themes for Oh My Posh, including CatPow, a powerlevel10k-style theme. It was my prompt before Starship; starship-p9cat carries CatPow over.
+- [zenppuccin](https://github.com/avodahrwx/zenppuccin): A Catppuccin theme for Zen Browser, in all four flavors with your choice of accent and optional translucency.
 
 ## Credits
 
