@@ -13,12 +13,13 @@ bars:
     screens:
       - primary
     edge: top
-    thickness: 32
+    thickness: 40
     margin:
       top: 8
       left: 8
       right: 8
     reserve_space: true
+    always_on_top: false
     backdrop: true
     animation:
       type: fade
@@ -59,12 +60,13 @@ bars:
     screens:
       - "*"
     edge: top
-    thickness: 32
+    thickness: 40
     margin:
       top: 8
       left: 8
       right: 8
     reserve_space: true
+    always_on_top: false
     backdrop: true
     animation:
       type: fade
