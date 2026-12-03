@@ -1,13 +1,21 @@
 import QtQuick
 import Yasb.Widgets
+import "../../lib"
 
 // YASB's GitHub, shown only while there are notifications. Its badge was a fixed red; here it's peach, Catelier's
-// "waiting for you". It has its own tooltip
+// "waiting for you". Its tooltip is what the built-in announces for the bar, with the unread count
 Github {
+    id: github
+
     settings {
         hideEmpty: true
         textColor: theme.colors.textSecondary
         badgeColor: theme.colors.warning
         unreadColor: theme.colors.accent
+    }
+
+    CatelierTooltip {
+        bar: github.bar
+        text: github.Accessible.name || qsTr("GitHub notifications")
     }
 }
