@@ -1,3 +1,9 @@
 *.bak
 .claude/
 dist/
+node_modules/
+# Written by YASB into the live config folder
+catelier/yasb.log
+catelier/.env
+# Machine-specific paths for the tests
+tools/local.json
