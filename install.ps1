@@ -10,11 +10,11 @@
 
     Run it from a clone of the repository, or straight from GitHub:
 
-        irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1 | iex
+        irm https://raw.githubusercontent.com/avodahrwx/catelier/yasb2/install.ps1 | iex
 
     To pass options when running from GitHub:
 
-        & ([scriptblock]::Create((irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1))) -Flavor latte -Accent blue
+        & ([scriptblock]::Create((irm https://raw.githubusercontent.com/avodahrwx/catelier/yasb2/install.ps1))) -Flavor latte -Accent blue
 
 .PARAMETER Flavor
     Catppuccin flavor: latte, frappe, macchiato or mocha (the default).
@@ -54,7 +54,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$repoRaw = 'https://raw.githubusercontent.com/simsrw73/catelier/main'
+$repoRaw = 'https://raw.githubusercontent.com/avodahrwx/catelier/yasb2'
 $flavors = 'latte', 'frappe', 'macchiato', 'mocha'
 $target = if ($env:YASB_CONFIG_HOME) { $env:YASB_CONFIG_HOME } else { Join-Path $HOME '.config\yasb' }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'

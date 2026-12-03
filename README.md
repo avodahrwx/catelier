@@ -45,13 +45,13 @@ On the primary monitor you get the full bar. Other monitors get a slim bar with 
 Run this in PowerShell to install the default, Mocha with a mauve accent and a solid bar:
 
 ```powershell
-irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/avodahrwx/catelier/yasb2/install.ps1 | iex
 ```
 
 To choose a flavor, accent or translucency, pass `-Flavor`, `-Accent` or `-Translucency`:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1))) -Flavor macchiato -Accent mauve -Translucency medium
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/avodahrwx/catelier/yasb2/install.ps1))) -Flavor macchiato -Accent mauve -Translucency medium
 ```
 
 - `-Flavor`: `latte`, `frappe`, `macchiato` or `mocha` (default)
