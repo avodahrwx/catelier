@@ -339,8 +339,9 @@ The `wm` slot holds one widget, on both bars. Changing that one line in `config.
 | GlazeWM | `avodahrwx.glazewm` | Workspaces, tiling direction, binding mode |
 | Neither | `WindowsDesktops` | Windows' virtual desktops |
 
-Each is themed the same way: focused in accent, populated level 2. YASB's `KomorebiWorkspaces` has no text color for
-each state, so empty workspaces are dimmed with `emptyOpacity` (0.55) instead of `textDisabled`.
+Each shows every workspace label in the same text color, with the focused one on an accent tint. The workspace widgets
+have no text color for each state, so empty workspaces are dimmed with `emptyOpacity` (0.55) where the widget has it
+(KomorebiWorkspaces and WindowsDesktops; GlazewmWorkspaces doesn't dim them).
 
 A Komorebi or GlazeWM widget left in place on a PC without that window manager hides itself, so the bar still works.
 The README's "Window managers" section replaces `docs/glazewm.md`.

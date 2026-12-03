@@ -143,7 +143,7 @@ function Get-TrackedFile {
     param([string]$Source)
 
     $relative = $Source.Substring($repo.Length + 1).Replace('\', '/')
-    $dirty = @(git -C $repo status --porcelain --untracked-files=no -- $relative)
+    $dirty = @(git -C $repo status --porcelain -- $relative)
     if ($LASTEXITCODE -ne 0) {
         throw "git status failed for $relative"
     }
