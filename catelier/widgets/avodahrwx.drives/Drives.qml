@@ -114,6 +114,12 @@ Item {
     readonly property bool shown: true
     property var lhmDrives: []
     property bool lhmReached: false
+    // The disks and volumes Windows gave, set only when a run's output differs from the last one
+    property var windowsData: null
+    property string windowsText: ""
+    property string lhmText: "[]"
+    property int lhmFailures: 0
+    property var lhmRequest: null
     readonly property var thresholds: ({
         nvmeWarnTemp: settings.nvmeWarnTemp, nvmeCritTemp: settings.nvmeCritTemp,
         ssdWarnTemp: settings.ssdWarnTemp, ssdCritTemp: settings.ssdCritTemp,
@@ -121,8 +127,6 @@ Item {
         lifeWarn: settings.lifeWarn, lifeCrit: settings.lifeCrit, spareMargin: settings.spareMargin,
         usedWarn: settings.usedWarn, usedCrit: settings.usedCrit,
     })
-    // The process's data reaches QML as a variant list, not a JavaScript array, so it goes through JSON first
-    readonly property var windowsData: windowsReader.data ? JSON.parse(JSON.stringify(windowsReader.data)) : null
     readonly property var report: Logic.evaluate(Logic.join(Logic.parseWindows(windowsData), lhmDrives), thresholds)
     readonly property var barVolume: Logic.findVolume(report.disks, settings.barVolume)
     readonly property color stateColor: report.state === "critical" ? settings.criticalColor
@@ -134,29 +138,78 @@ Item {
         return decodeURIComponent(String(url).replace(/^file:\/\/\//, "")).replace(/\//g, "\\")
     }
 
-    // Asks LibreHardwareMonitor for its readings. When it doesn't answer, the widget shows Windows' data alone
+    // A reading that matches the last one changes nothing, so the cards stay as they are between polls
+    function setLhm(drives: var, reached: bool) {
+        const text = JSON.stringify(drives)
+        if (text !== lhmText) {
+            lhmText = text
+            lhmDrives = drives
+        }
+        lhmReached = reached
+    }
+
+    // One bad poll keeps the last readings; the second bad poll in a row clears them
+    function lhmFailed() {
+        lhmFailures += 1
+        if (lhmFailures >= 2)
+            setLhm([], false)
+    }
+
+    // Asks LibreHardwareMonitor for its readings, one request at a time. When it doesn't answer, the widget
+    // shows Windows' data alone
     function fetchLhm() {
         if (settings.lhmUrl === "") {
-            lhmDrives = []
-            lhmReached = false
+            lhmFailures = 0
+            setLhm([], false)
             return
         }
+        if (lhmRequest !== null)
+            return
         const request = new XMLHttpRequest()
+        lhmRequest = request
+        lhmTimeout.restart()
         request.onreadystatechange = () => {
-            if (request.readyState !== XMLHttpRequest.DONE)
+            if (request.readyState !== XMLHttpRequest.DONE || !root || root.lhmRequest !== request)
                 return
-            let drives = []
+            root.lhmRequest = null
+            lhmTimeout.stop()
+            let drives = null
             try {
                 if (request.status === 200)
                     drives = Logic.parseLhm(JSON.parse(request.responseText))
             } catch (error) {
-                drives = []
+                drives = null
             }
-            root.lhmDrives = drives
-            root.lhmReached = request.status === 200
+            if (drives === null) {
+                root.lhmFailed()
+            } else {
+                root.lhmFailures = 0
+                root.setLhm(drives, true)
+            }
         }
         request.open("GET", settings.lhmUrl)
         request.send()
+    }
+
+    // Qt's XMLHttpRequest has no timeout, so a request that hangs is aborted here
+    function abortLhm() {
+        const request = lhmRequest
+        lhmRequest = null
+        if (request !== null)
+            request.abort()
+        lhmFailed()
+    }
+
+    // Parses a finished run's text once, and only when it differs from the last run's
+    function takeWindows(text: string) {
+        if (text === windowsText)
+            return
+        try {
+            windowsData = JSON.parse(text)
+            windowsText = text
+        } catch (error) {
+            console.warn("Drives: unreadable output from drives.ps1")
+        }
     }
 
     function refresh() {
@@ -204,6 +257,13 @@ Item {
     // The popup is a separate window, so hide it when the widget is destroyed
     Component.onDestruction: popup.hide()
 
+    Timer {
+        id: lhmTimeout
+
+        interval: 4000
+        onTriggered: root.abortLhm()
+    }
+
     Process {
         id: windowsReader
 
@@ -212,6 +272,7 @@ Item {
         timeout: 30000
         interval: popup.visible ? root.settings.popupInterval : root.settings.updateInterval
         active: root.visible
+        onFinished: root.takeWindows(String(windowsReader.output))
     }
 
     Timer {
@@ -276,7 +337,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton)
-                root.openVolume(root.settings.barVolume)
+                root.openVolume(root.barVolume?.letter ?? root.settings.barVolume.replace(/:+$/, ""))
             else
                 root.togglePopup()
         }
@@ -295,7 +356,7 @@ Item {
 
         title: qsTr("Drives")
         width: root.settings.popupWidth
-        height: popupContent.implicitHeight
+        height: Math.min(popupContent.implicitHeight, root.Screen.desktopAvailableHeight - 40)
         anchor: root
         font: root.settings.popupFont
         theme: root.theme
@@ -322,7 +383,7 @@ Item {
             ColumnLayout {
                 id: popupContent
 
-                width: parent.width
+                anchors.fill: parent
                 spacing: 0
 
                 ColumnLayout {
@@ -356,33 +417,49 @@ Item {
                     trackColor: root.settings.popupDividerColor
                 }
 
-                ColumnLayout {
+                Flickable {
+                    id: list
+
                     Layout.fillWidth: true
-                    Layout.margins: root.settings.popupPadding
-                    spacing: root.settings.rowSpacing
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 0
+                    Layout.preferredHeight: cards.implicitHeight + 2 * root.settings.popupPadding
+                    clip: true
+                    contentHeight: cards.implicitHeight + 2 * root.settings.popupPadding
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar {}
 
-                    Repeater {
-                        model: root.report.disks
+                    ColumnLayout {
+                        id: cards
 
-                        DiskCard {
-                            required property var modelData
+                        x: root.settings.popupPadding
+                        y: root.settings.popupPadding
+                        width: list.width - 2 * root.settings.popupPadding
+                        spacing: root.settings.rowSpacing
 
-                            Layout.fillWidth: true
-                            disk: modelData
-                            settings: root.settings
-                            theme: root.theme
-                            onOpenVolume: letter => root.openVolume(letter)
+                        Repeater {
+                            model: root.report.disks
+
+                            DiskCard {
+                                required property var modelData
+
+                                Layout.fillWidth: true
+                                disk: modelData
+                                settings: root.settings
+                                theme: root.theme
+                                onOpenVolume: letter => root.openVolume(letter)
+                            }
                         }
-                    }
 
-                    Text {
-                        Layout.fillWidth: true
-                        visible: root.report.disks.length === 0
-                        wrapMode: Text.Wrap
-                        text: windowsReader.running ? qsTr("Reading...") : windowsReader.error || qsTr("No drives found")
-                        textFormat: Text.PlainText
-                        color: root.settings.popupSecondaryTextColor
-                        font: root.settings.popupFont
+                        Text {
+                            Layout.fillWidth: true
+                            visible: root.report.disks.length === 0
+                            wrapMode: Text.Wrap
+                            text: windowsReader.running ? qsTr("Reading...") : windowsReader.error || qsTr("No drives found")
+                            textFormat: Text.PlainText
+                            color: root.settings.popupSecondaryTextColor
+                            font: root.settings.popupFont
+                        }
                     }
                 }
             }
