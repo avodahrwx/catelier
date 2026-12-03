@@ -180,7 +180,14 @@ Item {
     readonly property var activeWorkspace: komorebi.workspaces.find(workspace => workspace.active) ?? null
     readonly property string komorebiState: Logic.controlState(komorebi.connected, komorebi.paused)
     readonly property bool stopped: komorebiState === "stopped"
-    readonly property var parts: Logic.parts({
+    // The open layout menu's window, or null
+    property var openMenu: null
+    property real layoutMenuClosedAt: 0
+
+    // YASB's listener can take seconds to connect at startup; until it has, or this grace has passed, stay hidden
+    property bool settled: false
+    readonly property bool settling: !komorebi.connected && !settled
+    readonly property var parts: settling ? { control: false, layout: false, workspaces: false } : Logic.parts({
         installed: installed === true,
         connected: komorebi.connected,
         paused: komorebi.paused,
@@ -197,6 +204,20 @@ Item {
     function runKomorebic(args: var) {
         komorebicRun.command = [settings.komorebic].concat(args)
         komorebicRun.run()
+    }
+
+    // Monocle acts on the focused workspace of the focused monitor, so focus this bar's monitor first
+    function toggleMonocle() {
+        if (komorebi.monitorIndex < 0)
+            return
+        monocleFocus.command = [settings.komorebic, "focus-monitor", String(komorebi.monitorIndex)]
+        monocleFocus.run()
+    }
+
+    function setLayout(layout: string) {
+        if (komorebi.monitorIndex < 0 || !activeWorkspace)
+            return
+        runKomorebic(["workspace-layout", String(komorebi.monitorIndex), String(activeWorkspace.index), layout])
     }
 
     // Under the control part, on the bar's side away from the screen edge, kept on the screen
@@ -223,12 +244,19 @@ Item {
     }
 
     function toggleLayoutMenu() {
-        if (layoutMenu.visible) {
-            layoutMenu.close()
+        if (openMenu) {
+            openMenu.close()
             return
         }
-        const gap = settings.popupGap
-        layoutMenu.popup(layoutPart, 0, edge === "bottom" ? -layoutMenu.height - gap : layoutPart.height + gap)
+        // The press that opened the menu's window away from the drawing already closed it; don't reopen on that click
+        if (Date.now() - layoutMenuClosedAt < 300)
+            return
+        const screen = root.Screen
+        const start = layoutPart.mapToGlobal(0, 0)
+        openMenu = layoutMenuWindow.createObject(null, {
+            position: Qt.point(start.x, start.y + layoutPart.height + settings.popupGap),
+            area: Qt.rect(screen.virtualX, screen.virtualY, screen.width, screen.height)
+        })
     }
 
     implicitWidth: shown ? row.implicitWidth : 0
@@ -241,7 +269,10 @@ Item {
     }
 
     // The popup is a separate window, so hide it when the widget is destroyed
-    Component.onDestruction: popup.hide()
+    Component.onDestruction: {
+        popup.hide()
+        openMenu?.close()
+    }
 
     KomorebiWorkspacesModel {
         id: komorebi
@@ -259,6 +290,24 @@ Item {
 
     Process {
         id: komorebicRun
+    }
+
+    Process {
+        id: monocleFocus
+
+        onFinished: root.runKomorebic(["toggle-monocle"])
+    }
+
+    Timer {
+        running: true
+        interval: 6000
+        onTriggered: root.settled = true
+    }
+
+    // The menu belongs to the layout part, so it goes when that part does
+    onPartsChanged: {
+        if (!parts.layout && openMenu)
+            openMenu.close()
     }
 
     Process {
@@ -358,7 +407,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {
                     if (mouse.button === Qt.MiddleButton)
-                        root.runKomorebic(["toggle-monocle"])
+                        root.toggleMonocle()
                     else
                         root.toggleLayoutMenu()
                 }
@@ -385,7 +434,7 @@ Item {
                 emptyLabel: root.settings.emptyLabel
                 populatedLabel: root.settings.populatedLabel
                 activeLabel: root.settings.activeLabel
-                enableScrollSwitching: root.settings.enableScrollSwitching
+                enableScrollSwitching: root.settings.enableScrollSwitching && !root.openMenu
                 emptyOpacity: root.settings.emptyOpacity
                 horizontalPadding: root.settings.workspacePaddingX
                 verticalPadding: root.settings.workspacePaddingY
@@ -397,69 +446,114 @@ Item {
         }
     }
 
-    Menu {
-        id: layoutMenu
+    // The layout menu sits in a window of its own, sized to the menu: Qt's popup windows are cut short on a monitor
+    // whose scale differs from the primary's. A press outside takes the window's focus and closes it
+    Component {
+        id: layoutMenuWindow
 
-        // A window of its own, so it shows whole outside the bar
-        popupType: Popup.Window
-        // A press on the drawing that opened it is left to the drawing, which closes it again
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
-        // Its window is reused, and Windows would show it under another window raised since
-        onAboutToShow: contentItem.Window.window?.raise()
-        enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: root.settings.menuOpenDuration; easing.type: Easing.OutCubic }
-        }
-        topInset: 0
-        leftInset: 0
-        rightInset: 0
-        bottomInset: 0
-        font: root.settings.menuFont
-        palette.active.text: root.settings.menuTextColor
-        palette.inactive.text: root.settings.menuTextColor
+        Window {
+            id: menuWindow
 
-        background: Rectangle {
-            implicitWidth: root.settings.menuWidth
-            radius: root.settings.menuRadius
-            color: root.settings.menuColor
-            border.color: root.settings.menuBorderColor
-        }
+            required property point position
+            required property rect area
 
-        Instantiator {
-            model: root.settings.layouts
+            readonly property real wantedX: position.x
+            readonly property real wantedY: root.edge === "bottom" ? position.y - height : position.y
 
-            delegate: MenuItem {
-                id: layoutItem
+            flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.NoDropShadowWindowHint
+            color: "transparent"
+            x: Math.max(area.x, Math.min(wantedX, area.x + area.width - width))
+            y: Math.max(area.y, Math.min(wantedY, area.y + area.height - height))
+            width: layoutMenu.width
+            height: layoutMenu.implicitHeight
 
-                required property string modelData
+            Component.onCompleted: {
+                show()
+                requestActivate()
+                layoutMenu.open()
+            }
 
-                text: Logic.layoutLabel(modelData, false)
-                checkable: true
-                checked: Logic.layoutKey(root.activeWorkspace?.layout ?? "") === modelData
-                onTriggered: root.runKomorebic(["change-layout", modelData])
+            onActiveChanged: {
+                if (!active)
+                    close()
+            }
 
-                contentItem: Row {
-                    spacing: 10
-
-                    LayoutGlyph {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 16
-                        height: 12
-                        tiles: Logic.tiles(layoutItem.modelData, false)
-                        color: layoutItem.checked ? root.theme.colors.accent : root.settings.menuTextColor
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: layoutItem.text
-                        textFormat: Text.PlainText
-                        font: layoutItem.font
-                        color: root.settings.menuTextColor
-                    }
+            onVisibleChanged: {
+                if (!visible) {
+                    root.layoutMenuClosedAt = Date.now()
+                    root.openMenu = null
+                    destroy()
                 }
             }
 
-            onObjectAdded: (index, object) => layoutMenu.insertItem(index, object)
-            onObjectRemoved: (index, object) => layoutMenu.removeItem(object)
+            // Wheel events over the menu must not reach the workspaces' scroll-to-switch
+            WheelHandler {
+                onWheel: event => event.accepted = true
+            }
+
+            Menu {
+                id: layoutMenu
+
+                popupType: Popup.Item
+                // Escape closes it, a press outside takes the window's focus
+                closePolicy: Popup.CloseOnEscape
+                onClosed: menuWindow.close()
+                enter: Transition {
+                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: root.settings.menuOpenDuration; easing.type: Easing.OutCubic }
+                }
+                topInset: 0
+                leftInset: 0
+                rightInset: 0
+                bottomInset: 0
+                font: root.settings.menuFont
+                palette.active.text: root.settings.menuTextColor
+                palette.inactive.text: root.settings.menuTextColor
+
+                background: Rectangle {
+                    implicitWidth: root.settings.menuWidth
+                    radius: root.settings.menuRadius
+                    color: root.settings.menuColor
+                    border.color: root.settings.menuBorderColor
+                }
+
+                Instantiator {
+                    model: root.settings.layouts
+
+                    delegate: MenuItem {
+                        id: layoutItem
+
+                        required property string modelData
+
+                        text: Logic.layoutLabel(modelData, false)
+                        checkable: true
+                        checked: Logic.layoutKey(root.activeWorkspace?.layout ?? "") === modelData
+                        onTriggered: root.setLayout(modelData)
+
+                        contentItem: Row {
+                            spacing: 10
+
+                            LayoutGlyph {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 16
+                                height: 12
+                                tiles: Logic.tiles(layoutItem.modelData, false)
+                                color: layoutItem.checked ? root.theme.colors.accent : root.settings.menuTextColor
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: layoutItem.text
+                                textFormat: Text.PlainText
+                                font: layoutItem.font
+                                color: root.settings.menuTextColor
+                            }
+                        }
+                    }
+
+                    onObjectAdded: (index, object) => layoutMenu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => layoutMenu.removeItem(object)
+                }
+            }
         }
     }
 
