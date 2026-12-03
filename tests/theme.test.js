@@ -1,0 +1,133 @@
+// Creates Purrlescence for real, with YASB's types, and checks the values it gives YASB
+const test = require("node:test")
+const assert = require("node:assert/strict")
+const path = require("node:path")
+const { config, repo, yasbSource, runPython } = require("./helpers/yasb")
+
+const ACCENTS = ["rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow", "green", "teal", "sky",
+    "sapphire", "blue", "lavender"]
+
+function probe(settingsList) {
+    const result = runPython([path.join(repo, "tools", "probe_theme.py"), yasbSource, path.join(config, "themes"),
+        JSON.stringify(settingsList)])
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+}
+
+const cases = {
+    mocha: { flavor: "mocha" },
+    latte: { flavor: "latte" },
+    frappe: { flavor: "frappe" },
+    macchiato: { flavor: "macchiato" },
+    autoDark: { scheme: "dark", darkFlavor: "macchiato" },
+    autoLight: { scheme: "light", darkFlavor: "macchiato" },
+    autoDarkBogus: { scheme: "dark", darkFlavor: "nonsense" },
+    namedInDark: { scheme: "dark", flavor: "latte" },
+    bogusFlavorLight: { scheme: "light", flavor: "nonsense" },
+    bogusAccent: { flavor: "mocha", accent: "nonsense" },
+    medium: { flavor: "mocha", accent: "blue", translucency: "medium" },
+    strong: { flavor: "mocha", translucency: "strong" },
+    square: { flavor: "frappe", radius: 0 },
+    negative: { flavor: "mocha", radius: -3 },
+    compact: { flavor: "mocha", radius: 4, density: "compact" },
+    bogusDensity: { flavor: "mocha", density: "nonsense" },
+}
+for (const accent of ACCENTS)
+    cases[`accent-${accent}`] = { flavor: "mocha", accent }
+
+const names = Object.keys(cases)
+const results = Object.fromEntries(probe(names.map(name => cases[name])).map((result, index) => [names[index], result]))
+
+test("named flavors", () => {
+    assert.equal(results.mocha.purrlescence.flavor, "mocha")
+    assert.equal(results.mocha.colors.text, "#ffcdd6f4")
+    assert.equal(results.latte.colors.text, "#ff4c4f69")
+    assert.equal(results.frappe.colors.text, "#ffc6d0f5")
+    assert.equal(results.macchiato.colors.text, "#ffcad3f5")
+})
+
+test("auto follows Windows' mode; a named flavor ignores it", () => {
+    assert.equal(results.autoDark.purrlescence.flavor, "macchiato")
+    assert.equal(results.autoLight.purrlescence.flavor, "latte")
+    assert.equal(results.autoDarkBogus.purrlescence.flavor, "mocha")
+    assert.equal(results.namedInDark.purrlescence.flavor, "latte")
+    assert.equal(results.bogusFlavorLight.purrlescence.flavor, "latte")
+})
+
+test("Mocha's roles", () => {
+    const { colors, bar, popup, menu, purrlescence } = results.mocha
+    assert.equal(colors.textSecondary, "#ffa6adc8")   // subtext0
+    assert.equal(colors.textTertiary, "#ff7f849c")    // overlay1
+    assert.equal(colors.textDisabled, "#ff6c7086")    // overlay0
+    assert.equal(colors.textOnAccent, "#ff11111b")    // crust
+    assert.equal(colors.background, "#ff181825")      // mantle
+    assert.equal(colors.card, "#80313244")            // surface0 at 50%
+    assert.equal(colors.border, "#ff313244")          // surface0
+    assert.equal(colors.accent, "#ffcba6f7")          // mauve
+    assert.equal(colors.warning, "#fffab387")         // peach
+    assert.equal(colors.critical, "#fff38ba8")        // red
+    assert.equal(colors.success, "#ffa6e3a1")         // green
+    assert.equal(bar.background, "#ff11111b")         // crust
+    assert.equal(popup.background, "#ff181825")
+    assert.equal(menu.background, "#ff181825")
+    // surface0 at 45% over crust, as in YASB 2
+    assert.equal(purrlescence.pill, "#ff1f202d")
+    assert.ok(["Inter", "Segoe UI Variable Text"].includes(bar.font), bar.font)
+})
+
+test("Latte trades shades for contrast", () => {
+    const { colors, bar, purrlescence } = results.latte
+    assert.equal(colors.textSecondary, "#ff5c5f77")   // subtext1
+    assert.equal(colors.textTertiary, "#ff6c6f85")    // subtext0
+    assert.equal(colors.textDisabled, "#ff7c7f93")    // overlay2
+    assert.equal(colors.textOnAccent, "#ffeff1f5")    // base
+    assert.equal(colors.background, "#ffeff1f5")      // base
+    assert.equal(bar.background, "#ffdce0e8")         // crust
+    assert.equal(purrlescence.pill, "#ffeff1f5")      // base
+})
+
+test("every accent is its own color; an unknown one is mauve", () => {
+    const colors = ACCENTS.map(accent => results[`accent-${accent}`].colors.accent)
+    assert.equal(new Set(colors).size, ACCENTS.length)
+    assert.equal(results["accent-blue"].colors.accent, "#ff89b4fa")
+    assert.equal(results.bogusAccent.colors.accent, "#ffcba6f7")
+})
+
+test("translucency", () => {
+    assert.equal(results.medium.colors.accent, "#ff89b4fa")
+    assert.equal(results.medium.bar.background, "#6611111b")
+    assert.equal(results.medium.purrlescence.pill, "#b31f202d")
+    assert.equal(results.medium.popup.background, "#f2181825")
+    assert.equal(results.medium.menu.background, "#ff181825")
+    assert.equal(results.strong.bar.background, "#3311111b")
+    assert.equal(results.strong.purrlescence.pill, "#991f202d")
+})
+
+test("radius and density", () => {
+    const relaxed = results.mocha
+    assert.equal(relaxed.popup.radius, 8)
+    assert.equal(relaxed.menu.radius, 8)
+    assert.equal(relaxed.purrlescence.pillRadius, 6)
+    assert.equal(relaxed.purrlescence.itemRadius, 4)
+    assert.equal(relaxed.purrlescence.compact, false)
+    assert.equal(relaxed.purrlescence.pillGap, 8)
+    assert.equal(relaxed.purrlescence.pillPadding, 6)
+    assert.equal(relaxed.purrlescence.iconPillPadding, 10)
+    assert.equal(relaxed.purrlescence.widgetSpacing, 12)
+    assert.equal(relaxed.purrlescence.pillInset, 4)
+
+    assert.equal(results.square.popup.radius, 0)
+    assert.equal(results.square.purrlescence.pillRadius, 0)
+    assert.equal(results.negative.popup.radius, 0)
+
+    const compact = results.compact
+    assert.equal(compact.popup.radius, 4)
+    assert.equal(compact.purrlescence.pillRadius, 3)
+    assert.equal(compact.purrlescence.itemRadius, 2)
+    assert.equal(compact.purrlescence.compact, true)
+    assert.equal(compact.purrlescence.pillGap, 6)
+    assert.equal(compact.purrlescence.widgetSpacing, 8)
+    assert.equal(compact.purrlescence.workspacePaddingY, 2)
+
+    assert.equal(results.bogusDensity.purrlescence.pillGap, 8)
+})

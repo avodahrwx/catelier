@@ -1,0 +1,69 @@
+"""Creates Purrlescence once for each set of settings given, and prints the values each one resolves to, as JSON.
+
+python probe_theme.py <YASB source checkout> <themes folder> '<JSON list of settings objects>'
+
+Each settings object holds Purrlescence's properties, such as {"flavor": "mocha"}, and may hold "scheme": "dark" or
+"light" (the default) for Windows' mode. Run it with the checkout's own Python (its .venv), which has YASB's
+packages. It opens no window.
+"""
+
+import json
+import os
+import sys
+import tempfile
+
+yasb_source, themes, settings_list = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+sys.path.insert(0, os.path.join(yasb_source, "src"))
+os.environ["YASB_CONFIG_HOME"] = tempfile.mkdtemp(prefix="catelier-probe-")
+# Windows' own platform, not "offscreen": only it can switch between dark and light mode. No window is opened.
+
+from PyQt6.QtCore import Qt, QUrl  # noqa: E402
+from PyQt6.QtGui import QColor, QGuiApplication  # noqa: E402
+from PyQt6.QtQml import QQmlComponent, QQmlEngine  # noqa: E402
+
+from core.qml_types import register_qml_types  # noqa: E402  # type: ignore
+from settings import QML_IMPORT_PATH  # noqa: E402  # type: ignore
+
+COLORS = ["text", "textSecondary", "textTertiary", "textDisabled", "textOnAccent", "background", "backgroundSecondary",
+          "card", "cardBorder", "border", "divider", "hover", "pressed", "selected", "control", "controlHover",
+          "controlPressed", "controlBorder", "smoke", "accent", "success", "warning", "critical"]
+GROUPS = {"colors": COLORS, "bar": ["background", "border"], "popup": ["background", "border", "radius"],
+          "menu": ["background", "border", "radius"]}
+EXTRAS = ["flavor", "pill", "radius", "pillRadius", "itemRadius", "compact", "pillInset", "pillGap", "pillPadding",
+          "iconPillPadding", "widgetSpacing", "rowSpacing", "popupPadding", "workspacePaddingX", "workspacePaddingY",
+          "workspaceSpacing"]
+
+
+def plain(value):
+    return value.name(QColor.NameFormat.HexArgb) if isinstance(value, QColor) else value
+
+
+app = QGuiApplication([])
+register_qml_types()
+engine = QQmlEngine()
+engine.addImportPath(QML_IMPORT_PATH)
+
+results = []
+for settings in settings_list:
+    scheme = Qt.ColorScheme.Dark if settings.pop("scheme", "light") == "dark" else Qt.ColorScheme.Light
+    app.styleHints().setColorScheme(scheme)
+    app.processEvents()
+    if app.styleHints().colorScheme() != scheme:
+        sys.exit(f"Qt did not switch to the {scheme.name} color scheme")
+    body = "".join(f"    {key}: {json.dumps(value)}\n" for key, value in settings.items())
+    component = QQmlComponent(engine)
+    # A file in the themes folder, so the import finds Purrlescence the way the user's catelier.qml does
+    component.setData(f'import "avodahrwx.purrlescence"\n\nPurrlescence {{\n{body}}}\n'.encode(),
+                      QUrl.fromLocalFile(os.path.join(themes, "probe.qml")))
+    theme = component.create()
+    if theme is None:
+        sys.exit("\n".join(error.toString() for error in component.errors()))
+    result = {group: {name: plain(theme.property(group).property(name)) for name in names}
+              for group, names in GROUPS.items()}
+    result["bar"]["font"] = theme.property("bar").property("font").family()
+    extras = theme.property("purrlescence")
+    result["purrlescence"] = {name: plain(extras.property(name)) for name in EXTRAS}
+    results.append(result)
+    theme.deleteLater()
+
+print(json.dumps(results))
