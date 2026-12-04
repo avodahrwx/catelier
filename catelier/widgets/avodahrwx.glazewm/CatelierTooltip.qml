@@ -22,7 +22,7 @@ Item {
     property int delay: 500
 
     readonly property Theme theme: bar.theme
-    readonly property var purr: theme["purrlescence"] ?? null
+    readonly property var purr: theme["purrlescence"] ?? null // qmllint disable missing-property
     property bool pressedSinceEnter: false
 
     anchors.fill: parent

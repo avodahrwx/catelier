@@ -16,8 +16,8 @@ Launchpad {
         // Segoe UI Symbol draws it smaller than Fluent icons at the same size
         iconSize: Math.round(theme.bar.iconFont.pixelSize * 1.25)
         textColor: theme.colors.textSecondary
-        groupRadius: (theme["purrlescence"]?.radius ?? 8) * 1.5
-        tilePadding: theme["purrlescence"]?.compact ? 24 : 32
+        groupRadius: (theme["purrlescence"]?.radius ?? 8) * 1.5 // qmllint disable missing-property
+        tilePadding: theme["purrlescence"]?.compact ? 24 : 32 // qmllint disable missing-property
     }
 
     CatelierTooltip {

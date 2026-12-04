@@ -16,7 +16,7 @@ Item {
 
     component Settings: QtObject {
         required property Theme theme
-        readonly property var purr: theme["purrlescence"] ?? null
+        readonly property var purr: theme["purrlescence"] ?? null // qmllint disable missing-property
 
         // GlazeWM's IPC server
         property string serverUri: "ws://localhost:6123"

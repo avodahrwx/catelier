@@ -12,8 +12,8 @@ WindowsDesktops {
         activeBackground: Qt.alpha(theme.colors.accent, 0.3)
         hoverColor: theme.colors.hover
         emptyOpacity: 0.55
-        spacing: theme["purrlescence"]?.workspaceSpacing ?? 4
-        buttonPadding: theme["purrlescence"]?.workspacePaddingX ?? 8
+        spacing: theme["purrlescence"]?.workspaceSpacing ?? 4 // qmllint disable missing-property
+        buttonPadding: theme["purrlescence"]?.workspacePaddingX ?? 8 // qmllint disable missing-property
     }
 
     CatelierTooltip {

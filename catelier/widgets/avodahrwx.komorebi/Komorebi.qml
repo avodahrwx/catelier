@@ -27,7 +27,7 @@ Item {
 
     component Settings: QtObject {
         required property Theme theme
-        readonly property var purr: theme["purrlescence"] ?? null
+        readonly property var purr: theme["purrlescence"] ?? null // qmllint disable missing-property
 
         // "always": on the bar, so komorebi can be stopped, reloaded or paused at any time. "auto" shows it only while
         // komorebi is stopped or paused, and "never" hides it

@@ -11,7 +11,7 @@ Systray {
     }
 
     Rectangle {
-        readonly property var purr: systray.bar.theme["purrlescence"] ?? null
+        readonly property var purr: systray.bar.theme["purrlescence"] ?? null // qmllint disable missing-property
         // The tray's last icon sits inside its box: YASB pads it by 4 px, and the chevron glyph leaves about 2 px more.
         // The next widget's icon starts at its edge, so the line goes halfway across the gap that shows
         readonly property int trayInset: 6

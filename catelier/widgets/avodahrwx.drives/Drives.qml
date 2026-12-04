@@ -25,7 +25,7 @@ Item {
 
     component Settings: QtObject {
         required property Theme theme
-        readonly property var purr: theme["purrlescence"] ?? null
+        readonly property var purr: theme["purrlescence"] ?? null // qmllint disable missing-property
 
         // The volume on the bar, by its letter
         property string barVolume: "C"

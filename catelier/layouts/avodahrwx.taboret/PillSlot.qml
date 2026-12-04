@@ -16,7 +16,7 @@ Item {
     // The most room the pill may take; its widgets are cut off past it
     property real maxWidth: Number.POSITIVE_INFINITY
 
-    readonly property var purr: bar.theme["purrlescence"] ?? null
+    readonly property var purr: bar.theme["purrlescence"] ?? null // qmllint disable missing-property
     readonly property int ends: iconOnly ? (purr?.iconPillPadding ?? 10) : (purr?.pillPadding ?? 6)
     readonly property bool shown: slot.contentLength > 0
 

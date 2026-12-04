@@ -9,7 +9,7 @@ import Yasb.Bar
 BarBase {
     id: taboret
 
-    readonly property var purr: theme["purrlescence"] ?? null
+    readonly property var purr: theme["purrlescence"] ?? null // qmllint disable missing-property
     readonly property int gap: purr?.pillGap ?? 8
 
     // Where a pill starts when it follows `pill`, or ends when it comes before it: one gap away, or none when that

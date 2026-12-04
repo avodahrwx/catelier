@@ -6,9 +6,9 @@ import Yasb.Widgets
 NetworkTraffic {
     settings {
         textColor: theme.colors.textTertiary
-        downColor: theme["purrlescence"]?.palette?.sky ?? theme.colors.accent
-        upColor: theme["purrlescence"]?.palette?.mauve ?? theme.colors.accent
-        internetColor: theme["purrlescence"]?.palette?.green ?? theme.colors.success
+        downColor: theme["purrlescence"]?.palette?.sky ?? theme.colors.accent // qmllint disable missing-property
+        upColor: theme["purrlescence"]?.palette?.mauve ?? theme.colors.accent // qmllint disable missing-property
+        internetColor: theme["purrlescence"]?.palette?.green ?? theme.colors.success // qmllint disable missing-property
         tabColor: theme.colors.card
         tabBorderColor: theme.colors.cardBorder
         detailColor: theme.colors.card

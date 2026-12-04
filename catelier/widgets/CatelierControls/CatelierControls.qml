@@ -10,8 +10,8 @@ Addon.ControlCenter {
     settings {
         icon: "\ue9e9"
         textColor: theme.colors.textSecondary
-        tileRadius: theme["purrlescence"]?.radius ?? 8
-        cardRadius: theme["purrlescence"]?.radius ?? 8
+        tileRadius: theme["purrlescence"]?.radius ?? 8 // qmllint disable missing-property
+        cardRadius: theme["purrlescence"]?.radius ?? 8 // qmllint disable missing-property
     }
 
     CatelierTooltip {

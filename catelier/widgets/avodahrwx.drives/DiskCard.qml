@@ -11,7 +11,7 @@ Rectangle {
     id: card
 
     required property var disk
-    required property QtObject settings
+    required property Drives.Settings settings
     required property Theme theme
 
     signal openVolume(string letter)

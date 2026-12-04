@@ -10,7 +10,7 @@ Media {
         textColor: theme.colors.textSecondary
         activeColor: theme.colors.accent
         maxLabelWidth: 180
-        imageRadius: (theme["purrlescence"]?.radius ?? 8) * 1.5
+        imageRadius: (theme["purrlescence"]?.radius ?? 8) * 1.5 // qmllint disable missing-property
     }
 
     CatelierTooltip {
