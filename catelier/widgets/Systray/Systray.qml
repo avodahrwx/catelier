@@ -12,9 +12,12 @@ Systray {
 
     Rectangle {
         readonly property var purr: systray.bar.theme["purrlescence"] ?? null
+        // The tray's last icon sits inside its box: YASB pads it by 4 px, and the chevron glyph leaves about 2 px more.
+        // The next widget's icon starts at its edge, so the line goes halfway across the gap that shows
+        readonly property int trayInset: 6
 
         visible: systray.width > 0
-        x: systray.width + Math.round((purr?.widgetSpacing ?? 12) / 2)
+        x: systray.width + Math.round(((purr?.widgetSpacing ?? 12) - trayInset) / 2)
         anchors.verticalCenter: parent.verticalCenter
         width: 1
         height: Math.round(systray.height * 0.45)

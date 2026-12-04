@@ -309,7 +309,7 @@ Sizes below are at the defaults, `radius: 8` and `density: "relaxed"`. Both sett
 backdrop: true
 edge: top
 thickness: 40
-margin: { top: 8, left: 8, right: 8, bottom: 8 }   # bottom: a gap between the bar and windows below it
+margin: { top: 4, left: 8, right: 8, bottom: 4 }   # bottom: a gap between the bar and windows below it
 reserve_space: true
 always_on_top: false
 animation: { type: fade, duration: 200 }

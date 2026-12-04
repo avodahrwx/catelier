@@ -15,10 +15,10 @@ bars:
     edge: top
     thickness: 40
     margin:
-      top: 8
+      top: 4
       left: 8
       right: 8
-      bottom: 8
+      bottom: 4
     reserve_space: true
     always_on_top: false
     backdrop: true
@@ -65,10 +65,10 @@ bars:
     edge: top
     thickness: 40
     margin:
-      top: 8
+      top: 4
       left: 8
       right: 8
-      bottom: 8
+      bottom: 4
     reserve_space: true
     always_on_top: false
     backdrop: true
