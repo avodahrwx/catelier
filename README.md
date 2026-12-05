@@ -24,6 +24,15 @@ Color carries state. The accent marks focus, peach marks something waiting for y
 
 Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget except the audio visualizer has a tooltip, and everything that opens a popup or menu lights up under the pointer.
 
+The mouse buttons follow the rule YASB's own widgets mostly follow:
+
+- **Left click** opens the widget's popup, or runs its main action when it has no popup.
+- **Right click** runs the widget's one quick action, such as muting the volume or opening a drive. A widget without one switches to its alternate label instead.
+- **The scroll wheel** changes the widget's value, such as the volume or the workspace.
+- **Middle click** runs a second action, on the few widgets that have one.
+
+Two widgets differ: the clock, as in YASB, switches its format on a right click and its time zone on a middle click, and the komorebi layout icon switches monocle on a middle click.
+
 <p>
   <img src="images/drives.png" height="200" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
   <img src="images/komorebi.png" height="200" alt="The komorebi layout menu: a small drawing and the name of each layout, the current one checked">
