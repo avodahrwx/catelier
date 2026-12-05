@@ -8,6 +8,9 @@ import "../../lib"
 Launchpad {
     id: launchpad
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     settings {
         // No hotkey by default: YASB's alt+l clashes with the alt+h/j/k/l focus keys many tiling setups use. Set one here, such as "win+a"
         hotkey: ""

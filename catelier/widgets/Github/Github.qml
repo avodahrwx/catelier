@@ -7,6 +7,9 @@ import "../../lib"
 Github {
     id: github
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     settings {
         hideEmpty: true
         textColor: theme.colors.textSecondary

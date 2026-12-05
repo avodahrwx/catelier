@@ -60,6 +60,8 @@ Item {
         property color textColor: theme.colors.text
         property color activeWorkspaceColor: Qt.alpha(theme.colors.accent, 0.3)
         property color hoveredWorkspaceColor: theme.colors.hover
+        // Behind komorebi's icon while the pointer is over it, since a click opens the popup
+        property color hoveredControlColor: theme.colors.hover
         property color layoutColor: theme.colors.textSecondary
         // komorebi's state. Running isn't colored: color means something needs you
         property color runningColor: theme.colors.textSecondary
@@ -348,7 +350,8 @@ Item {
             width: root.parts.control ? controlIcon.implicitWidth
                 + (root.parts.layout || root.parts.workspaces ? root.settings.spacing : 0) : 0
             height: parent.height
-            clip: true
+            // Clipped only while it shrinks away, so the hover highlight can reach past the icon
+            clip: !root.parts.control || width < controlIcon.implicitWidth
             Accessible.role: Accessible.Button
             Accessible.ignored: !root.parts.control
             Accessible.name: qsTr("komorebi: %1").arg(root.stateText)
@@ -356,6 +359,22 @@ Item {
 
             Behavior on width {
                 NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+
+            // The same highlight the Taboret layout draws behind widgets that open a popup: 4 px past the icon each
+            // way, as tall as a tray icon's box
+            Rectangle {
+                x: -4
+                anchors.verticalCenter: parent.verticalCenter
+                width: controlIcon.implicitWidth + 8
+                height: Math.min(parent.height, root.settings.iconSize + 8)
+                radius: root.settings.itemRadius
+                color: root.settings.hoveredControlColor
+                opacity: controlHover.hovered ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation { duration: 120 }
+                }
             }
 
             Text {
@@ -369,6 +388,11 @@ Item {
                 font.weight: root.settings.iconFont.weight
                 font.variableAxes: root.settings.iconFont.variableAxes
                 font.pixelSize: root.settings.iconSize
+            }
+
+            // A handler, which the tooltip's own hover area above it doesn't take the pointer from
+            HoverHandler {
+                id: controlHover
             }
 
             MouseArea {

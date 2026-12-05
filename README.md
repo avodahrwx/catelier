@@ -22,7 +22,7 @@ There are three levels of emphasis. The time, focused workspace and active windo
 
 Color carries state. The accent marks focus, peach marks something waiting for you (GitHub notifications, waiting updates, a binding mode), and red marks a critical reading or the power button. Everything else is neutral.
 
-Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget except the audio visualizer has a tooltip.
+Nothing on the bar changes width as values tick. Numbers use tabular figures, and details open in popups that share one look. Every widget except the audio visualizer has a tooltip, and everything that opens a popup or menu lights up under the pointer.
 
 <p>
   <img src="images/drives.png" height="200" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
@@ -108,6 +108,8 @@ YASB's Launchpad has a default hotkey of alt+l, which clashes with the alt+h/j/k
 ### The pills
 
 `config.yaml` lists each pill's widgets under its name: `launcher`, `wm`, `window`, `time`, `media`, `metrics`, `controls`, `status`, `power` and `end`, which holds one last icon, such as the Prefs button. Move a widget between pills, or remove it, by editing those lists.
+
+A widget that opens a popup or menu when you click it shows a soft highlight while the pointer is over it, the same as a tray icon's. A widget asks for it with `readonly property bool hoverHighlight: true` on its root, as Catelier's copies of YASB's widgets do. To add the highlight to another widget, add that line to your copy of it; to remove it, delete the line.
 
 ### Changing a widget's options
 

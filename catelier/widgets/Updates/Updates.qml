@@ -6,6 +6,9 @@ import Yasb.Widgets
 Updates {
     id: updates
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     // bySource counts the updates of Windows Update, winget and scoop, the three sources there are
     readonly property bool waiting: Object.values(bySource).some(count => count > 0)
 

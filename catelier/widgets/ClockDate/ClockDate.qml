@@ -7,6 +7,9 @@ import "../../lib"
 Clock {
     id: clockDate
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     property date now: new Date()
 
     color: clockDate.bar.theme.colors.textSecondary

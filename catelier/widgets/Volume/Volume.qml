@@ -7,6 +7,9 @@ import "../../lib"
 Volume {
     id: volume
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     settings {
         textColor: theme.colors.textSecondary
     }

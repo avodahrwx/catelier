@@ -7,6 +7,9 @@ import "../../lib"
 Addon.ControlCenter {
     id: controls
 
+    // A click opens a popup or menu, so the Taboret layout highlights it while the pointer is over it
+    readonly property bool hoverHighlight: true
+
     settings {
         icon: "\ue9e9"
         textColor: theme.colors.textSecondary
