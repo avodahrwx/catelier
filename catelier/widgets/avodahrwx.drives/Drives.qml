@@ -9,7 +9,7 @@ import Yasb.Common
 import Yasb.Themes
 import "drives-logic.js" as Logic
 
-// Drives for Catelier: how full a volume is, on the bar, and in the popup every physical disk with its health,
+// Drives: how full a volume is, on the bar, and in the popup every physical disk with its health,
 // readings and volumes. Windows gives the disks, volumes and health status, with no admin rights needed.
 // LibreHardwareMonitor's web server, while it runs, adds temperature, life, spare area, hours on and data written.
 // The icon turns peach or red when a disk or volume needs a look. Right-click opens the volume in Explorer.
@@ -349,7 +349,7 @@ Item {
         }
     }
 
-    CatelierTooltip {
+    DrivesTooltip {
         bar: root.bar
         text: [root.barVolume ? Logic.volumeName(root.barVolume) + " " + Logic.volumeText(root.barVolume) : "", root.summary]
             .filter(part => part !== "").join(" · ")

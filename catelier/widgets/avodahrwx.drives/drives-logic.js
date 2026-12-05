@@ -1,4 +1,4 @@
-// The rules behind Catelier's Drives widget: reading LibreHardwareMonitor's data.json, joining it with the disks and
+// The rules behind the Drives widget: reading LibreHardwareMonitor's data.json, joining it with the disks and
 // volumes drives.ps1 prints, judging each against the thresholds, and formatting the numbers.
 // Plain JavaScript: QML imports it with `import "drives-logic.js" as Logic`, and Node loads it for the tests.
 

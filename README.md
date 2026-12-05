@@ -197,7 +197,7 @@ For temperatures, life left, spare area, hours on and data written, run [LibreHa
 | NVMe spare area | Less than 10 points above the drive's threshold | At or below it |
 | Volume used | At or above 90% | At or above 95% |
 
-Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit is an option you can change, as in [Changing a widget's options](#changing-a-widgets-options).
+Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit is an option you can change, as in [Changing a widget's options](#changing-a-widgets-options). Drives is its own addon, made in [yasb-addons-drives](https://github.com/avodahrwx/yasb-addons-drives).
 
 ## Prefs
 

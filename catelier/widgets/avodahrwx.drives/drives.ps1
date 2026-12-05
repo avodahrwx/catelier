@@ -1,4 +1,4 @@
-# Prints this PC's physical disks and lettered volumes as one line of JSON, for Catelier's Drives widget.
+# Prints this PC's physical disks and lettered volumes as one line of JSON, for the Drives widget.
 # Needs no admin rights. Runs in Windows PowerShell 5.1 and PowerShell 7.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
