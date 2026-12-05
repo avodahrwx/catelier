@@ -148,7 +148,8 @@ Layout A from the brainstorm, in Catelier's popup style (`BackdropPopup`, theme 
    still match; a monitor without DDC/CI has no sliders. An inactive monitor's card is dimmed and has no sliders.
 3. **Switches**: with three or more monitors, each card has an on/off switch, which runs `set custom:...` with the
    monitors left on. The last switch that's on can't be turned off.
-4. **Error line**: when `error` is set, one line under the tiles, such as "Windows couldn't switch to Mirrored".
+4. **Error line**: when `error` is set, one line under the popup's header, above the tiles, such as "Windows
+   couldn't switch to Mirrored".
 
 With one monitor there are no tiles and no switch, only its sliders.
 
