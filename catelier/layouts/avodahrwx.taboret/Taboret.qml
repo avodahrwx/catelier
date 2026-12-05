@@ -63,13 +63,13 @@ BarBase {
         x: Math.round((parent.width - width) / 2)
     }
 
-    // The last pill on the right; with nothing in it, it takes no room and power sits at the end
+    // The last pill on the right; with nothing in it, it takes no room and power sits at the end. It has the narrow ends
+    // of the other pills, so a thin button such as the Preferences dots keeps it small
     PillSlot {
         id: endPill
 
         name: "end"
         bar: taboret
-        iconOnly: true
         x: parent.width - width
     }
 

@@ -220,7 +220,7 @@ Addon.Preferences {
 | `min`, `max`, `step` | for `number` | The slider's range and step |
 | `unit` | no | Shown after a number, such as `px` |
 
-An entry that breaks these rules is left out, and YASB's log says why. The widget's other options are `tooltip`, `icon`, `iconRotation`, `iconFont`, `iconSize` and `textColor`, plus `settingsFolder` and options for the popup's colors, fonts and sizes.
+An entry that breaks these rules is left out, and YASB's log says why. The widget's other options are `tooltip`, `icon`, `iconRotation`, `iconFont`, `iconSize`, `textColor` and `buttonWidth` (6, for the thin dots; give a wider icon more), plus `settingsFolder` and options for the popup's colors, fonts and sizes.
 
 For an addon of your own to take changes while YASB runs, read its file when it loads, and give it a `reloadSettings()` function that reads the file again and a `settingsFiles` list with its addon id. Purrlescence does both. Changes to an addon without them apply when YASB loads it again, and the panel offers a **Reload YASB** button for that.
 

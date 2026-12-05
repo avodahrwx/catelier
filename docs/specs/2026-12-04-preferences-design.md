@@ -81,6 +81,7 @@ An icon-only button. Its options:
 | `tooltip` | the title |
 | `icon`, `iconRotation` | Segoe Fluent's "more" dots (`U+E712`), turned 90° upright: Fluent has no vertical dots, and U+22EE in Segoe UI Symbol is too thin beside Fluent icons |
 | `iconFont`, `iconSize` | the theme's bar icon font and size |
+| `buttonWidth` | 6: the button's width on the bar, set by hand because fonts don't report a glyph's drawn width reliably (Qt gives the dots 9.25 px tall when they're about 2.5) |
 | `textColor` | `theme.colors.textSecondary` |
 | `items` | `[]` |
 
@@ -155,7 +156,8 @@ defaults, merging changes into a file's text, the pending set, and which changed
 
 ### Taboret
 
-A new icon-only pill, slot `end`, at the far right after the power pill; the power pill moves left of it when it shows.
+A new pill, slot `end`, at the far right after the power pill; the power pill moves left of it when it shows. It has
+the regular pills' end padding, not the icon pills' wider one, so with the 6 px dots button it's half a power pill wide.
 It's empty, and so takes no room, unless `config.yaml` puts a widget in it. Taboret has no settings yet, so no
 `reloadSettings()`.
 
