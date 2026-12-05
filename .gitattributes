@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
 *.png binary
+# The Displays copy matches its own repository byte for byte, and that repository keeps LF everywhere
+catelier/widgets/avodahrwx.displays/** text eol=lf
