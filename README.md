@@ -207,7 +207,7 @@ The entries come from the addons themselves: Purrlescence brings its own, and so
 
 ## Displays
 
-The monitor icon next to the dots button switches the display layout: Extended, Mirrored, or one monitor alone, as Win+P does. Its popup also has each monitor's brightness and contrast, and with three or more monitors a switch to turn each one on or off. A right click swaps between two layouts, Extended and the main display alone until you pick others in Prefs. Displays is its own addon, made in [yasb-addons-displays](https://github.com/avodahrwx/yasb-addons-displays).
+The monitor icon to the left of the volume switches the display layout: Extended, Mirrored, or one monitor alone, as Win+P does. Its popup also has each monitor's brightness and contrast, and with three or more monitors a switch to turn each one on or off. A right click swaps between two layouts, Extended and the main display alone until you pick others in Prefs. Displays is its own addon, made in [yasb-addons-displays](https://github.com/avodahrwx/yasb-addons-displays).
 
 ## Related
 

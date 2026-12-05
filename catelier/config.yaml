@@ -47,8 +47,9 @@ bars:
         - NetworkTraffic
       controls:
         - Systray
-        - Network
         - Bluetooth
+        - Network
+        - avodahrwx.displays
         - Volume
         - CatelierControls
       status:
@@ -58,7 +59,6 @@ bars:
       power:
         - PowerMenu
       end:
-        - avodahrwx.displays
         - CatelierPrefs
 
   # Every other screen: a slim bar with the launcher, window manager, window and time
