@@ -7,6 +7,10 @@ const { config, repo, yasbSource, runPython } = require("./helpers/yasb")
 const ACCENTS = ["rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach", "yellow", "green", "teal", "sky",
     "sapphire", "blue", "lavender"]
 
+const SECTION = "avodahrwx.purrlescence"
+// A settings file with these options in Purrlescence's section
+const purr = options => JSON.stringify({ [SECTION]: options })
+
 function probe(settingsList) {
     const result = runPython([path.join(repo, "tools", "probe_theme.py"), yasbSource, path.join(config, "themes"),
         JSON.stringify(settingsList)])
@@ -36,17 +40,21 @@ const cases = {
     borderBogus: { flavor: "mocha", barBorder: "nonsense" },
     fromFile: {
         scheme: "dark",
-        settingsJson: '{ "darkFlavor": "macchiato", "accent": "blue", "radius": 4, "barBorder": "none" }',
+        settingsJson: purr({ darkFlavor: "macchiato", accent: "blue", radius: 4, barBorder: "none" }),
     },
-    fileWrongTypes: { flavor: "mocha", settingsJson: '{ "accent": 5, "radius": "big", "barBorder": null }' },
+    fileWrongTypes: { flavor: "mocha", settingsJson: purr({ accent: 5, radius: "big", barBorder: null }) },
     fileNotJson: { flavor: "mocha", settingsJson: "{ accent: blue" },
     fileArray: { flavor: "mocha", settingsJson: '["blue"]' },
-    fileMissing: { flavor: "mocha", settingsFile: "C:/catelier-probe/nowhere/purrlescence.json" },
-    qmlWins: { flavor: "mocha", accent: "red", settingsJson: '{ "accent": "blue", "radius": 12 }' },
-    fileEdited: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: '{ "accent": "green" }' },
-    fileEmptied: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: "" },
+    fileMissing: { flavor: "mocha", settingsFile: "C:/catelier-probe/nowhere/catelier.json" },
+    // Options outside Purrlescence's section, at the top as the first design had them or in another addon's section
+    fileOldFlat: { flavor: "mocha", settingsJson: '{ "accent": "blue", "radius": 12 }' },
+    fileOtherSection: { flavor: "mocha", settingsJson: JSON.stringify({ "john.weather": { accent: "blue" } }) },
+    fileSectionNotObject: { flavor: "mocha", settingsJson: JSON.stringify({ [SECTION]: "blue" }) },
+    qmlWins: { flavor: "mocha", accent: "red", settingsJson: purr({ accent: "blue", radius: 12 }) },
+    fileEdited: { flavor: "mocha", settingsJson: purr({ accent: "blue" }), rewriteJson: purr({ accent: "green" }) },
+    fileEmptied: { flavor: "mocha", settingsJson: purr({ accent: "blue" }), rewriteJson: "" },
     fileEditedNoReload: {
-        flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: '{ "accent": "green" }', reload: false,
+        flavor: "mocha", settingsJson: purr({ accent: "blue" }), rewriteJson: purr({ accent: "green" }), reload: false,
     },
 }
 for (const accent of ACCENTS)
@@ -144,8 +152,9 @@ test("settings file: nothing reads it again on its own", () => {
     assert.equal(results.fileEditedNoReload.colors.accent, "#ff89b4fa")
 })
 
-test("settings file: a wrong type, a broken file or no file leaves the defaults", () => {
-    for (const name of ["fileWrongTypes", "fileNotJson", "fileArray", "fileMissing"]) {
+test("settings file: a wrong type, a broken file, no file or options outside its section leave the defaults", () => {
+    for (const name of ["fileWrongTypes", "fileNotJson", "fileArray", "fileMissing", "fileOldFlat", "fileOtherSection",
+        "fileSectionNotObject"]) {
         assert.equal(results[name].colors.accent, "#ffcba6f7", name)
         assert.equal(results[name].popup.radius, 8, name)
         assert.equal(results[name].purrlescence.barBorderWidth, 1, name)
@@ -184,4 +193,19 @@ test("radius and density", () => {
     assert.equal(compact.purrlescence.workspacePaddingY, 2)
 
     assert.equal(results.bogusDensity.purrlescence.pillGap, 8)
+})
+
+test("the entries Purrlescence offers Prefs pass Prefs' own checks, and follow the flavor", () => {
+    const logic = require(path.join(config, "widgets", "avodahrwx.prefs", "prefs-logic.js"))
+    const mocha = results.mocha
+    assert.equal(mocha.settingsId, SECTION)
+    const { items, names } = logic.gatherItems([], [{ addon: SECTION, title: "Purrlescence", items: mocha.prefsItems }])
+    const { entries, problems } = logic.checkEntries(items, names)
+    assert.deepEqual(problems, [])
+    assert.deepEqual(entries.map(entry => entry.key),
+        ["flavor", "darkFlavor", "accent", "translucency", "radius", "density", "barBorder"])
+    const accent = flavor => results[flavor].prefsItems.find(item => item.key === "accent").choices
+        .find(choice => choice.value === "blue").color
+    assert.equal(accent("mocha"), "#89b4fa")
+    assert.equal(accent("latte"), "#1e66f5")
 })

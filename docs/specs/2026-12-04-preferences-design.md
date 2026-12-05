@@ -5,7 +5,9 @@ Date: 2026-12-04. Status: built (see docs/plans/2026-12-04-preferences.md).
 Renamed the same day: the widget is now Prefs (`avodahrwx.prefs`: `Prefs.qml`, `PrefsBus`, `prefs-logic.js`,
 `PrefsTooltip.qml`), made in its own repository, github.com/avodahrwx/yasb-addons-prefs, with a guide for authors in
 its `AUTHORS.md`. Catelier keeps a copy in `widgets/avodahrwx.prefs`, refreshed with `tools/sync-prefs.ps1` and checked
-by `tests/prefs-copy.test.js`, and lists its entries in `widgets/CatelierPrefs`. The text below keeps the old names.
+by `tests/prefs-copy.test.js`. The text below keeps the old names. The settings files and entries were revised again
+in `2026-12-04-prefs-setup-file-design.md`: one file per setup, with a section per addon, and entries offered by the
+addons.
 
 ## Goal
 

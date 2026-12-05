@@ -4,15 +4,16 @@ import QtQuick
 import Yasb
 import Yasb.Themes
 
-// Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from
-// %LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json, which updates of Purrlescence or of a config never touch.
-// The file holds only the options you change, for example:
+// Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from the
+// setup's settings file, %LOCALAPPDATA%\YASB\settings\<setup id>.json, which updates of Purrlescence or of a config
+// never touch. The setup id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
+// "config" when there's none. Purrlescence keeps its options in a section of its own, and only the ones you change:
 //
-//   { "accent": "blue", "barBorder": "accent" }
+//   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
 //
-// The theme reads it when it loads. After editing it by hand, run `yasbc reload`; the Prefs widget
-// (avodahrwx.prefs) applies its changes at once, through reloadSettings(). A theme of your own that wraps
-// Purrlescence can set the options in QML instead, and what it sets wins over the file:
+// The theme reads the file when it loads. After editing it by hand, run `yasbc reload`. The Prefs widget
+// (avodahrwx.prefs) shows these options, from prefsItems, and applies its changes at once, through reloadSettings().
+// A theme of your own that wraps Purrlescence can set the options in QML instead, and what it sets wins over the file:
 //
 //   import "avodahrwx.purrlescence"
 //
@@ -39,37 +40,93 @@ Theme {
     // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
     property string barBorder: setting("barBorder", "muted")
 
-    // The options file, read when the theme loads and again by reloadSettings()
-    property string settingsFile: "%LOCALAPPDATA%\\YASB\\settings\\avodahrwx.purrlescence.json"
-    // The settings files this theme reads, by addon id, so the Prefs widget knows its changes reached the bar
-    readonly property var settingsFiles: ["avodahrwx.purrlescence"]
+    // The name of this theme's section in the settings file
+    readonly property string settingsId: "avodahrwx.purrlescence"
+    // The setup's settings file, read when the theme loads and again by reloadSettings()
+    property string settingsFile: setupSettingsFile()
     // The file's text: "" when there's no file
     property string settingsText: readSettingsFile()
-    readonly property var userSettings: parseSettings(settingsText)
+    readonly property var userSettings: sectionOf(settingsText)
+
+    // The options as the Prefs widget shows them, under this title. Each accent's swatch is in the flavor in use
+    readonly property string prefsTitle: "Purrlescence"
+    readonly property var prefsItems: {
+        const accents = [["rosewater", "Rosewater"], ["flamingo", "Flamingo"], ["pink", "Pink"], ["mauve", "Mauve"],
+            ["red", "Red"], ["maroon", "Maroon"], ["peach", "Peach"], ["yellow", "Yellow"], ["green", "Green"],
+            ["teal", "Teal"], ["sky", "Sky"], ["sapphire", "Sapphire"], ["blue", "Blue"], ["lavender", "Lavender"]]
+        const choices = pairs => pairs.map(([value, label]) => ({ value: value, label: label }))
+        return [
+            { section: qsTr("Colors"), label: qsTr("Flavor"), key: "flavor", type: "choice", default: "auto",
+              choices: choices([["auto", qsTr("Auto")], ["latte", "Latte"], ["frappe", "Frappé"],
+                  ["macchiato", "Macchiato"], ["mocha", "Mocha"]]) },
+            { label: qsTr("Dark flavor"), hint: qsTr("What Auto uses in dark mode"), key: "darkFlavor",
+              type: "choice", default: "mocha",
+              choices: choices([["mocha", "Mocha"], ["macchiato", "Macchiato"], ["frappe", "Frappé"]]) },
+            { label: qsTr("Accent"), key: "accent", type: "choice", default: "mauve",
+              choices: accents.map(([value, label]) => ({ value: value, label: label,
+                  color: purr.flavorPalette[value] ?? "" })) },
+            { label: qsTr("Translucency"), key: "translucency", type: "choice", default: "off",
+              choices: choices([["off", qsTr("Off")], ["subtle", qsTr("Subtle")], ["medium", qsTr("Medium")],
+                  ["strong", qsTr("Strong")]]) },
+            { section: qsTr("Bar"), label: qsTr("Corners"), key: "radius", type: "number", min: 0, max: 20, step: 2,
+              unit: "px", default: 8 },
+            { label: qsTr("Density"), key: "density", type: "choice", default: "relaxed",
+              choices: choices([["relaxed", qsTr("Relaxed")], ["compact", qsTr("Compact")]]) },
+            { label: qsTr("Border"), key: "barBorder", type: "choice", default: "muted",
+              choices: choices([["none", qsTr("None")], ["muted", qsTr("Muted")], ["accent", qsTr("Accent")]]) },
+        ]
+    }
+
+    // The setup's settings file, named after the id in the config folder's manifest.json, or config.json
+    function setupSettingsFile(): string {
+        let id = "config"
+        if (FileStore.exists("manifest.json")) {
+            try {
+                const manifest = JSON.parse(FileStore.read("manifest.json"))
+                if (typeof manifest?.id === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(manifest.id))
+                    id = manifest.id
+            } catch (error) {
+                console.warn(`Purrlescence: the config folder's manifest.json isn't valid JSON: ${error}`)
+            }
+        }
+        return "%LOCALAPPDATA%\\YASB\\settings\\" + id + ".json"
+    }
 
     // Checking that the file exists first keeps a missing file out of the log
     function readSettingsFile(): string {
         return FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
     }
 
-    // Reads the options file again, for the Prefs widget after it saves the file
+    // Reads the settings file again, for the Prefs widget after it saves the file
     function reloadSettings() {
         settingsText = readSettingsFile()
     }
 
-    // The file's options as an object; anything that isn't a JSON object counts as no options, with a warning
-    function parseSettings(text: string): var {
+    // This theme's section of the file. Anything that isn't a JSON object counts as no options, with a warning
+    function sectionOf(text: string): var {
         if (text.trim() === "")
             return {}
+        const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value)
+        let parsed
         try {
-            const parsed = JSON.parse(text)
-            if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed))
-                return parsed
-            console.warn(`Purrlescence: ${settingsFile} should hold one JSON object, such as { "accent": "blue" }`)
+            parsed = JSON.parse(text)
         } catch (error) {
             console.warn(`Purrlescence: ${settingsFile} isn't valid JSON, so the defaults are used: ${error}`)
+            return {}
         }
-        return {}
+        if (!isObject(parsed)) {
+            console.warn(`Purrlescence: ${settingsFile} should hold one JSON object`)
+            return {}
+        }
+        const section = parsed[settingsId]
+        if (section === undefined)
+            return {}
+        if (!isObject(section)) {
+            console.warn(`Purrlescence: "${settingsId}" in ${settingsFile} should be an object, such as `
+                + `{ "accent": "blue" }`)
+            return {}
+        }
+        return section
     }
 
     // An option from the file, or the default when the file doesn't set it or sets it to a value of another type

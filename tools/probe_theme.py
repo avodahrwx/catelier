@@ -22,7 +22,7 @@ SETTINGS_FOLDER = tempfile.mkdtemp(prefix="catelier-probe-settings-")
 
 from PyQt6.QtCore import QMetaObject, Qt, QUrl  # noqa: E402
 from PyQt6.QtGui import QColor, QGuiApplication  # noqa: E402
-from PyQt6.QtQml import QQmlComponent, QQmlEngine  # noqa: E402
+from PyQt6.QtQml import QJSValue, QQmlComponent, QQmlEngine  # noqa: E402
 
 from core.qml_types import register_qml_types  # noqa: E402  # type: ignore
 from settings import QML_IMPORT_PATH  # noqa: E402  # type: ignore
@@ -82,6 +82,10 @@ for number, settings in enumerate(settings_list):
     result["bar"]["font"] = theme.property("bar").property("font").family()
     extras = theme.property("purrlescence")
     result["purrlescence"] = {name: plain(extras.property(name)) for name in EXTRAS}
+    # The entries the theme offers the Prefs widget, and the section and file they go to
+    items = theme.property("prefsItems")
+    result["prefsItems"] = items.toVariant() if isinstance(items, QJSValue) else items
+    result["settingsId"] = theme.property("settingsId")
     results.append(result)
     theme.deleteLater()
 

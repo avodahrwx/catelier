@@ -63,12 +63,14 @@ To use only part of Catelier with your own bar, install that part instead:
 
 ## Settings
 
-Change your settings in the panel that opens from the dots button at the right end of the bar. Pick what you like and press **Apply** to see it at once; closing the panel with changes you haven't applied asks whether to keep them. The panel saves them in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, and you can also edit that file yourself. The panel makes the file and the `settings` folder the first time you apply a change. A file you make yourself must hold a JSON object such as `{}`. The panel leaves an empty or unreadable file alone and says so. The file sits outside your config folder, so updating Catelier, Purrlescence or any widget never touches it, and it isn't part of this repository. Put in only the settings you want to change; anything you leave out keeps its default. After editing the file by hand, run `yasbc reload` to see the change.
+Change your settings in the panel that opens from the dots button at the right end of the bar. Pick what you like and press **Apply** to see it at once; closing the panel with changes you haven't applied asks whether to keep them. The panel saves them in `%LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json`, named after Catelier's id in `manifest.json`, and you can also edit that file yourself. The theme's settings are in a section named after it, `avodahrwx.purrlescence`; an addon of another author that you add to the bar keeps its settings in a section of its own in the same file. The panel makes the file and the `settings` folder the first time you apply a change. A file you make yourself must hold a JSON object such as `{}`. The panel leaves an empty or unreadable file alone and says so. The file sits outside your config folder, so updating Catelier, Purrlescence or any widget never touches it, and it isn't part of this repository. Put in only the settings you want to change; anything you leave out keeps its default. After editing the file by hand, run `yasbc reload` to see the change.
 
 ```json
 {
-  "accent": "blue",
-  "barBorder": "accent"
+  "avodahrwx.purrlescence": {
+    "accent": "blue",
+    "barBorder": "accent"
+  }
 }
 ```
 
@@ -76,17 +78,19 @@ The defaults:
 
 ```json
 {
-  "flavor": "auto",
-  "darkFlavor": "mocha",
-  "accent": "mauve",
-  "translucency": "off",
-  "radius": 8,
-  "density": "relaxed",
-  "barBorder": "muted"
+  "avodahrwx.purrlescence": {
+    "flavor": "auto",
+    "darkFlavor": "mocha",
+    "accent": "mauve",
+    "translucency": "off",
+    "radius": 8,
+    "density": "relaxed",
+    "barBorder": "muted"
+  }
 }
 ```
 
-If the file isn't valid JSON, every setting keeps its default and YASB's log says why. A setting with the wrong type, such as a number in quotes, keeps its default too. You can also set any of these in QML, in a theme of your own that wraps Purrlescence the way `themes\catelier.qml` does. A setting made there wins over the file. Updating the Catelier config replaces the whole config folder, `themes\catelier.qml` included, so the JSON file is the better place for them.
+If the file isn't valid JSON, or the theme's section isn't an object, every setting keeps its default and YASB's log says why. A setting with the wrong type, such as a number in quotes, keeps its default too. You can also set any of these in QML, in a theme of your own that wraps Purrlescence the way `themes\catelier.qml` does. A setting made there wins over the file. Updating the Catelier config replaces the whole config folder, `themes\catelier.qml` included, so the JSON file is the better place for them.
 
 - `flavor`: `latte`, `frappe`, `macchiato` or `mocha`, or `auto`, which follows Windows: `darkFlavor` in dark mode, Latte in light mode.
 - `accent`: any of the 14 Catppuccin accents: `rosewater`, `flamingo`, `pink`, `mauve`, `red`, `maroon`, `peach`, `yellow`, `green`, `teal`, `sky`, `sapphire`, `blue` or `lavender`. In Latte, lavender is too pale to read well.
@@ -186,9 +190,9 @@ Hours on and data written are shown but never warn, since age alone doesn't mean
 
 ## Prefs
 
-Prefs is the dots button at the right end of the bar. It opens a short list of settings for your theme, layout and widgets together, and each entry changes one setting in an addon's settings file, `%LOCALAPPDATA%\YASB\settings\<addon id>.json`, which updates never touch. **Apply** saves the files and has each bar's theme and layout read them again; closing with changes not applied asks whether to apply or discard them.
+Prefs is the dots button at the right end of the bar. It opens a short list of settings for your theme, layout and widgets together, all kept in one file for the whole setup, `%LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json`, which updates never touch. **Apply** saves the file and has the addons on each bar read their settings again; closing with changes not applied asks whether to apply or discard them.
 
-Catelier lists its entries in `widgets\CatelierPrefs\CatelierPrefs.qml`. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [AUTHORS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to list entries for your own setup and how to make your own theme, layout or widget read its settings.
+The entries come from the addons themselves: Purrlescence brings its own, and so does any addon you add to a bar that supports Prefs, with nothing to set up. `widgets\CatelierPrefs\CatelierPrefs.qml` sets the panel's title, and can list entries of your own to show first. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [AUTHORS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to list entries for your own setup and how to make your own theme, layout or widget read its settings.
 
 ## Related
 

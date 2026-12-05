@@ -1,7 +1,7 @@
 # Prefs, revised: one settings file per setup, entries from the addons
 
 Date: 2026-12-04. Revises `2026-12-04-preferences-design.md` (the widget is now Prefs, `avodahrwx.prefs`, in
-github.com/avodahrwx/yasb-addons-prefs). Status: approved, being built.
+github.com/avodahrwx/yasb-addons-prefs). Status: built.
 
 ## Why
 

@@ -1,7 +1,7 @@
 # Catelier: a quiet Catppuccin bar for YASB 3. https://github.com/avodahrwx/catelier
 #
 # Your settings (flavor, accent, translucency, corners, spacing and border) are in the panel that opens from the dots
-# button at the right end of the bar. They're kept in %LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json.
+# button at the right end of the bar. They're kept in %LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json.
 # The window manager pill: avodahrwx.komorebi for komorebi, avodahrwx.glazewm for GlazeWM,
 # or WindowsDesktops for neither. Change it on both bars.
 
