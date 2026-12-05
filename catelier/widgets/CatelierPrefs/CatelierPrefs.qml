@@ -1,9 +1,10 @@
 import QtQuick
-import "../avodahrwx.preferences" as Addon
+import "../avodahrwx.prefs" as Addon
 
-// The Preferences widget with Catelier's settings: the theme's flavor, accent, translucency, corners, spacing and bar
-// border, all kept in Purrlescence's settings file. Updating the addon leaves this file alone
-Addon.Preferences {
+// The Prefs widget (github.com/avodahrwx/yasb-addons-prefs) with Catelier's settings: the theme's flavor, accent,
+// translucency, corners, spacing and bar border, all kept in Purrlescence's settings file. Updating the addon leaves
+// this file alone
+Addon.Prefs {
     settings {
         title: qsTr("Catelier")
         tooltip: qsTr("Catelier settings")

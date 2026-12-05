@@ -58,7 +58,7 @@ bars:
       power:
         - PowerMenu
       end:
-        - CatelierPreferences
+        - CatelierPrefs
 
   # Every other screen: a slim bar with the launcher, window manager, window and time
   secondary-bar:
@@ -89,4 +89,4 @@ bars:
         - Clock
         - ClockDate
       end:
-        - CatelierPreferences
+        - CatelierPrefs

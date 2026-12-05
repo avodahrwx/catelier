@@ -1,6 +1,6 @@
 Catelier is a floating bar of pills in Catppuccin colors. The launcher, window manager and active window sit on the left, the time in the middle, and media, system metrics, controls, status and power on the right. A pill disappears when it has nothing to show. The bars are 40 px thick and don't stay on top of other windows.
 
-It comes with the Purrlescence theme, the Taboret layout and four widgets of its own: Komorebi, GlazeWM, Drives and Preferences. It also includes amnweb's Control Center (MIT), with its tiles rounded to match.
+It comes with the Purrlescence theme, the Taboret layout and four widgets of its own: Komorebi, GlazeWM, Drives and Prefs. It also includes amnweb's Control Center (MIT), with its tiles rounded to match.
 
 Your settings are in a panel that opens from the dots button at the right end of the bar: the flavor (or `auto`, which follows Windows' dark and light mode), the accent, translucency, corner radius, spacing and the bar's border. They're saved in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, outside the config folder, so updating Catelier or any of its addons keeps them.
 

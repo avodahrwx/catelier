@@ -1,5 +1,6 @@
 // Each custom widget carries its own copies of shared files, since an addon must hold every file it needs. They must
-// match their source: CatelierTooltip.qml from catelier/lib, LayoutGlyph.qml from the Komorebi widget.
+// match their source: CatelierTooltip.qml from catelier/lib, LayoutGlyph.qml from the Komorebi widget. Prefs is made in
+// its own repository and has its own tooltip, so prefs-copy.test.js checks it instead.
 const test = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
@@ -7,7 +8,9 @@ const path = require("node:path")
 const { config } = require("./helpers/yasb")
 
 const widgets = path.join(config, "widgets")
-const custom = fs.existsSync(widgets) ? fs.readdirSync(widgets).filter(name => name.startsWith("avodahrwx.")) : []
+const custom = fs.existsSync(widgets)
+    ? fs.readdirSync(widgets).filter(name => name.startsWith("avodahrwx.") && name !== "avodahrwx.prefs")
+    : []
 const tooltip = path.join(config, "lib", "CatelierTooltip.qml")
 const glyph = path.join(widgets, "avodahrwx.komorebi", "LayoutGlyph.qml")
 

@@ -59,7 +59,7 @@ To use only part of Catelier with your own bar, install that part instead:
 | The komorebi widget | `yasbc addons install avodahrwx.komorebi` | Add `avodahrwx.komorebi` to a bar |
 | The GlazeWM widget | `yasbc addons install avodahrwx.glazewm` | Add `avodahrwx.glazewm` to a bar |
 | The drives widget | `yasbc addons install avodahrwx.drives` | Add `avodahrwx.drives` to a bar |
-| The preferences widget | `yasbc addons install avodahrwx.preferences` | Make a settings copy that lists your entries, as in [Preferences](#preferences) |
+| The Prefs widget | `yasbc addons install https://github.com/avodahrwx/yasb-addons-prefs` | Make a settings copy that lists your entries, as in [Prefs](#prefs) |
 
 ## Settings
 
@@ -103,7 +103,7 @@ YASB's Launchpad has a default hotkey of alt+l, which clashes with the alt+h/j/k
 
 ### The pills
 
-`config.yaml` lists each pill's widgets under its name: `launcher`, `wm`, `window`, `time`, `media`, `metrics`, `controls`, `status`, `power` and `end`, which holds one last icon, such as the Preferences button. Move a widget between pills, or remove it, by editing those lists.
+`config.yaml` lists each pill's widgets under its name: `launcher`, `wm`, `window`, `time`, `media`, `metrics`, `controls`, `status`, `power` and `end`, which holds one last icon, such as the Prefs button. Move a widget between pills, or remove it, by editing those lists.
 
 ### Changing a widget's options
 
@@ -184,45 +184,11 @@ For temperatures, life left, spare area, hours on and data written, run [LibreHa
 
 Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit is an option you can change, as in [Changing a widget's options](#changing-a-widgets-options).
 
-## Preferences
+## Prefs
 
-The preferences widget is a button that opens a short list of settings you choose, for your theme, layout and widgets together. Each entry changes one setting in an addon's settings file, `%LOCALAPPDATA%\YASB\settings\<addon id>.json`, which updates never touch. **Apply** saves the files and has each bar's theme and layout read them again; closing with changes not applied asks whether to apply or discard them. A bar without the widget catches up at the next reload, so put the widget on every bar.
+Prefs is the dots button at the right end of the bar. It opens a short list of settings for your theme, layout and widgets together, and each entry changes one setting in an addon's settings file, `%LOCALAPPDATA%\YASB\settings\<addon id>.json`, which updates never touch. **Apply** saves the files and has each bar's theme and layout read them again; closing with changes not applied asks whether to apply or discard them.
 
-List your entries in a settings copy, the way `widgets\CatelierPreferences` does:
-
-```qml
-import QtQuick
-import "../avodahrwx.preferences" as Addon
-
-Addon.Preferences {
-    settings {
-        title: qsTr("My setup")
-        items: [
-            { label: "Accent", file: "avodahrwx.purrlescence", key: "accent", type: "choice", default: "mauve",
-              choices: [{ value: "mauve", color: "#cba6f7" }, { value: "blue", color: "#89b4fa" }] },
-            { label: "Corners", file: "avodahrwx.purrlescence", key: "radius", type: "number",
-              min: 0, max: 20, step: 2, unit: "px", default: 8 },
-        ]
-    }
-}
-```
-
-| Field | Needed | Meaning |
-| --- | --- | --- |
-| `label` | yes | The entry's name in the panel |
-| `file` | yes | The addon id whose settings file holds the value |
-| `key` | yes | The key in that file |
-| `type` | yes | `choice`, `toggle` or `number` |
-| `default` | yes | The addon's own default for the key |
-| `section` | no | A heading above this entry |
-| `hint` | no | One line of help under the entry |
-| `choices` | for `choice` | Plain values, or objects with `value` and an optional `label` and `color`. Up to four show as buttons, more as a dropdown, and any color makes them swatches |
-| `min`, `max`, `step` | for `number` | The slider's range and step |
-| `unit` | no | Shown after a number, such as `px` |
-
-An entry that breaks these rules is left out, and YASB's log says why. The widget's other options are `tooltip`, `icon`, `iconRotation`, `iconFont`, `iconSize`, `textColor` and `buttonWidth` (6, for the thin dots; give a wider icon more), plus `settingsFolder` and options for the popup's colors, fonts and sizes.
-
-For an addon of your own to take changes while YASB runs, read its file when it loads, and give it a `reloadSettings()` function that reads the file again and a `settingsFiles` list with its addon id. Purrlescence does both. Changes to an addon without them apply when YASB loads it again, and the panel offers a **Reload YASB** button for that.
+Catelier lists its entries in `widgets\CatelierPrefs\CatelierPrefs.qml`. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [AUTHORS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to list entries for your own setup and how to make your own theme, layout or widget read its settings.
 
 ## Related
 

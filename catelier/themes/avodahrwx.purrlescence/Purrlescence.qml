@@ -10,8 +10,8 @@ import Yasb.Themes
 //
 //   { "accent": "blue", "barBorder": "accent" }
 //
-// The theme reads it when it loads. After editing it by hand, run `yasbc reload`; the Preferences widget
-// (avodahrwx.preferences) applies its changes at once, through reloadSettings(). A theme of your own that wraps
+// The theme reads it when it loads. After editing it by hand, run `yasbc reload`; the Prefs widget
+// (avodahrwx.prefs) applies its changes at once, through reloadSettings(). A theme of your own that wraps
 // Purrlescence can set the options in QML instead, and what it sets wins over the file:
 //
 //   import "avodahrwx.purrlescence"
@@ -41,7 +41,7 @@ Theme {
 
     // The options file, read when the theme loads and again by reloadSettings()
     property string settingsFile: "%LOCALAPPDATA%\\YASB\\settings\\avodahrwx.purrlescence.json"
-    // The settings files this theme reads, by addon id, so the Preferences widget knows its changes reached the bar
+    // The settings files this theme reads, by addon id, so the Prefs widget knows its changes reached the bar
     readonly property var settingsFiles: ["avodahrwx.purrlescence"]
     // The file's text: "" when there's no file
     property string settingsText: readSettingsFile()
@@ -52,7 +52,7 @@ Theme {
         return FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
     }
 
-    // Reads the options file again, for the Preferences widget after it saves the file
+    // Reads the options file again, for the Prefs widget after it saves the file
     function reloadSettings() {
         settingsText = readSettingsFile()
     }

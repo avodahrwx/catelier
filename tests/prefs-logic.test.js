@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const path = require("node:path")
 const { config } = require("./helpers/yasb")
 
-const logic = require(path.join(config, "widgets", "avodahrwx.preferences", "preferences-logic.js"))
+const logic = require(path.join(config, "widgets", "avodahrwx.prefs", "prefs-logic.js"))
 const file = "avodahrwx.purrlescence"
 const border = { label: "Border", file, key: "barBorder", type: "choice", default: "muted",
     choices: [{ value: "none", label: "None" }, { value: "muted", label: "Muted" },

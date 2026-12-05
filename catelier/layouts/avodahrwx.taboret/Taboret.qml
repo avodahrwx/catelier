@@ -5,7 +5,7 @@ import Yasb.Bar
 
 // Taboret: a floating bar of pills for a bar at the top or bottom of the screen. Launcher, window manager and window
 // on the left, the time in the middle, and media, metrics, controls, status and power on the right, with an end pill
-// after power for one last icon, such as the Preferences button. config.yaml lists each pill's widgets under its name.
+// after power for one last icon, such as the Prefs button. config.yaml lists each pill's widgets under its name.
 // Corners and spacing follow the Purrlescence theme's radius and density.
 BarBase {
     id: taboret
@@ -64,7 +64,7 @@ BarBase {
     }
 
     // The last pill on the right; with nothing in it, it takes no room and power sits at the end. It has the narrow ends
-    // of the other pills, so a thin button such as the Preferences dots keeps it small
+    // of the other pills, so a thin button such as the Prefs dots keeps it small
     PillSlot {
         id: endPill
 

@@ -2,7 +2,7 @@ Catppuccin for YASB 3, in Latte, Frappe, Macchiato and Mocha, with any of the 14
 
 With `flavor: "auto"` it follows Windows: your dark flavor (Mocha unless you pick another) in dark mode, Latte in light mode. Latte is adjusted for contrast, with each text level a step darker than Catppuccin's grays.
 
-Your settings go in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, outside the config folder, so updates keep them. Put in only the settings you change. The theme reads the file when it loads, and the Preferences widget applies changes at once.
+Your settings go in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, outside the config folder, so updates keep them. Put in only the settings you change. The theme reads the file when it loads, and the Prefs widget applies changes at once.
 
 A theme of your own that wraps Purrlescence can still set them in QML. Make it next to Purrlescence, such as `themes\mine.qml`, and set `theme: mine` in config.yaml:
 

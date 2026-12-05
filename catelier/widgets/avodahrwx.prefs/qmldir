@@ -1,0 +1,3 @@
+singleton PrefsBus 1.0 PrefsBus.qml
+Prefs 1.0 Prefs.qml
+PrefsTooltip 1.0 PrefsTooltip.qml
