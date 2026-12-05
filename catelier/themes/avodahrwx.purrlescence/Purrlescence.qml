@@ -1,17 +1,22 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Yasb
 import Yasb.Themes
 
-// Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Set its options in a small theme
-// of your own, so that updating Purrlescence keeps them:
+// Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from
+// %LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json, which updates of Purrlescence or of a config never touch.
+// The file holds only the options you change, for example:
 //
-//   // %USERPROFILE%\.config\yasb\themes\catelier.qml, with theme: catelier in config.yaml
+//   { "accent": "blue", "barBorder": "accent" }
+//
+// The bar follows a saved change within a couple of seconds. A theme of your own that wraps Purrlescence can set the
+// options in QML instead, and what it sets wins over the file:
+//
 //   import "avodahrwx.purrlescence"
 //
 //   Purrlescence {
-//       flavor: "auto"
-//       accent: "mauve"
+//       accent: "blue"
 //   }
 //
 // The palettes are Catppuccin's, from https://github.com/catppuccin/palette (MIT).
@@ -19,19 +24,57 @@ Theme {
     id: purr
 
     // "auto" follows Windows: darkFlavor in dark mode, Latte in light mode. Or "latte", "frappe", "macchiato" or "mocha"
-    property string flavor: "auto"
-    property string darkFlavor: "mocha"
+    property string flavor: setting("flavor", "auto")
+    property string darkFlavor: setting("darkFlavor", "mocha")
     // rosewater, flamingo, pink, mauve, red, maroon, peach, yellow, green, teal, sky, sapphire, blue or lavender
-    property string accent: "mauve"
+    property string accent: setting("accent", "mauve")
     // How much of the blurred desktop shows through: "off", "subtle", "medium" or "strong". Needs backdrop: true on the
     // bar in config.yaml, and Windows' transparency effects
-    property string translucency: "off"
+    property string translucency: setting("translucency", "off")
     // Corner radius in pixels: 0 is square, 8 the default, 16 or more very round
-    property real radius: 8
+    property real radius: setting("radius", 8)
     // "relaxed" (the default) or "compact": the space between and inside items
-    property string density: "relaxed"
+    property string density: setting("density", "relaxed")
     // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
-    property string barBorder: "muted"
+    property string barBorder: setting("barBorder", "muted")
+
+    // The options file, and how often in milliseconds to look for a change to it
+    property string settingsFile: "%LOCALAPPDATA%\\YASB\\settings\\avodahrwx.purrlescence.json"
+    property int settingsInterval: 2000
+    // The file's text: "" when there's no file. Checking that it exists first keeps a missing file out of the log
+    property string settingsText: FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
+    readonly property var userSettings: parseSettings(settingsText)
+    readonly property Timer settingsWatcher: Timer {
+        interval: purr.settingsInterval
+        running: true
+        repeat: true
+        onTriggered: {
+            const text = FileStore.exists(purr.settingsFile) ? FileStore.read(purr.settingsFile) : ""
+            if (text !== purr.settingsText)
+                purr.settingsText = text
+        }
+    }
+
+    // The file's options as an object; anything that isn't a JSON object counts as no options, with a warning
+    function parseSettings(text: string): var {
+        if (text.trim() === "")
+            return {}
+        try {
+            const parsed = JSON.parse(text)
+            if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed))
+                return parsed
+            console.warn(`Purrlescence: ${settingsFile} should hold one JSON object, such as { "accent": "blue" }`)
+        } catch (error) {
+            console.warn(`Purrlescence: ${settingsFile} isn't valid JSON, so the defaults are used: ${error}`)
+        }
+        return {}
+    }
+
+    // An option from the file, or the default when the file doesn't set it or sets it to a value of another type
+    function setting(name: string, fallback: var): var {
+        const value = userSettings[name]
+        return typeof value === typeof fallback ? value : fallback
+    }
 
     readonly property var palettes: ({
         latte: {

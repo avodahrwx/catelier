@@ -62,21 +62,30 @@ To use only part of Catelier with your own bar, install that part instead:
 
 ## Settings
 
-Your settings are in `themes\catelier.qml` in your config folder (`%USERPROFILE%\.config\yasb`). The bar changes as soon as you save it. Updating the Catelier config addon replaces the whole config folder, this file included. YASB first saves the old folder as a ZIP in `%USERPROFILE%\.config\yasb-backups`, and keeps `.env`, `.git` and the logs in place. Updating Purrlescence or a widget addon keeps `themes\catelier.qml`.
+Your settings go in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`. Make the file and the `settings` folder if they aren't there yet. The file sits outside your config folder, so updating Catelier, Purrlescence or any widget never touches it, and it isn't part of this repository. Put in only the settings you want to change; anything you leave out keeps its default. The bar picks up a saved change within a couple of seconds.
 
-```qml
-import "avodahrwx.purrlescence"
-
-Purrlescence {
-    flavor: "auto"
-    darkFlavor: "mocha"
-    accent: "mauve"
-    translucency: "off"
-    radius: 8
-    density: "relaxed"
-    barBorder: "muted"
+```json
+{
+  "accent": "blue",
+  "barBorder": "accent"
 }
 ```
+
+The defaults:
+
+```json
+{
+  "flavor": "auto",
+  "darkFlavor": "mocha",
+  "accent": "mauve",
+  "translucency": "off",
+  "radius": 8,
+  "density": "relaxed",
+  "barBorder": "muted"
+}
+```
+
+If the file isn't valid JSON, every setting keeps its default and YASB's log says why. A setting with the wrong type, such as a number in quotes, keeps its default too. You can also set any of these in QML, in a theme of your own that wraps Purrlescence the way `themes\catelier.qml` does. A setting made there wins over the file. Updating the Catelier config replaces the whole config folder, `themes\catelier.qml` included, so the JSON file is the better place for them.
 
 - `flavor`: `latte`, `frappe`, `macchiato` or `mocha`, or `auto`, which follows Windows: `darkFlavor` in dark mode, Latte in light mode.
 - `accent`: any of the 14 Catppuccin accents: `rosewater`, `flamingo`, `pink`, `mauve`, `red`, `maroon`, `peach`, `yellow`, `green`, `teal`, `sky`, `sapphire`, `blue` or `lavender`. In Latte, lavender is too pale to read well.

@@ -52,7 +52,7 @@ catelier/
   config.yaml
   lib/CatelierTooltip.qml  the tooltip; each custom widget folder has a copy
   themes/
-    catelier.qml             your settings: flavor, accent, translucency, radius, density
+    catelier.qml             wraps Purrlescence; the settings are in %LOCALAPPDATA%\YASB\settings
     avodahrwx.purrlescence/  Purrlescence.qml, manifest.json
   layouts/
     avodahrwx.taboret/       Taboret.qml, manifest.json
@@ -118,35 +118,30 @@ and widget options can't be set there. The theme is the natural home: it's the o
 reads, and its popup and menu corners already reach every built-in widget.
 
 Settings at the top of `Purrlescence.qml` would be lost each time the addon updates, because an update replaces the
-addon's folder. So the settings go in a small theme of the user's own, `themes\catelier.qml`, which only sets
-Purrlescence's properties:
+addon's folder. A small theme of the user's own in the config folder (YASB 3's first plan here) is lost too, when the
+Catelier config updates: that replaces the whole config folder, keeping only `.env`, `.git` and the logs. It's also
+tracked in this repository, so a personal change shows up as one.
 
-```qml
-// %USERPROFILE%\.config\yasb\themes\catelier.qml
-import "avodahrwx.purrlescence"
+So the settings live outside the config folder, in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, one
+file per addon id. The file holds only what the user changes:
 
-Purrlescence {
-    // "auto" follows Windows: darkFlavor in dark mode, Latte in light mode.
-    // Or "latte", "frappe", "macchiato" or "mocha"
-    flavor: "auto"
-    darkFlavor: "mocha"
-    // rosewater, flamingo, pink, mauve, red, maroon, peach, yellow, green, teal, sky,
-    // sapphire, blue or lavender
-    accent: "mauve"
-    // How much of the blurred desktop shows through: "off", "subtle", "medium" or "strong".
-    // Needs Windows transparency effects
-    translucency: "off"
-    // Corner radius in pixels: 0 is square, 8 the default, 16 or more very round
-    radius: 8
-    // "relaxed" (the default, YASB 2's spacing) or "compact"
-    density: "relaxed"
-    // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
-    barBorder: "muted"
-}
+```json
+{ "accent": "blue", "barBorder": "accent" }
 ```
 
-`config.yaml` names it with `theme: catelier`. Updating Purrlescence leaves this file alone. People who install only
-the theme make the same small file; the README gives it to copy.
+Purrlescence reads it with FileStore when it starts. FileStore has no change signal, so a Timer reads it again every
+2 seconds (`settingsInterval`) and the bar follows a saved edit. It checks `FileStore.exists` first, because
+`FileStore.read` logs a missing file. Each option is `setting(name, default)`:
+
+- A file that isn't a JSON object counts as empty, with a warning in the log.
+- A value whose JSON type differs from the default's (`"8"` for `radius`) keeps the default.
+- What a wrapping theme sets in QML replaces the binding, so it wins over the file.
+
+`themes\catelier.qml` is an empty `Purrlescence {}` with a comment pointing to the file; `config.yaml` names it with
+`theme: catelier`. People who install only the theme wrap it the same way, or use `theme: avodahrwx.purrlescence`.
+
+The file format is meant to outlive Catelier: a settings widget could edit any addon's file, from a schema the addon
+ships, while the theme keeps reading it without depending on the widget.
 
 `dark` in a Theme tracks Windows' mode, so `auto` switches by itself.
 
@@ -186,8 +181,9 @@ Both limits could be lifted upstream: see [Upstream](#upstream).
 
 ### Properties
 
-`flavor`, `darkFlavor`, `accent`, `translucency`, `radius`, `density` and `barBorder`, as above. Their defaults are the ones shown
-in `catelier.qml`.
+`flavor`, `darkFlavor`, `accent`, `translucency`, `radius`, `density` and `barBorder`, read from the settings file
+above, with the defaults the README lists. `settingsFile` and `settingsInterval` name the file and how often it's
+read.
 
 ### Palettes
 
@@ -582,8 +578,8 @@ Every number in the table is a setting.
 ## Docs
 
 - README rewritten for YASB 3: install from the Addons window or `yasbc addons install avodahrwx.catelier`, the
-  settings in `themes\catelier.qml`, a Window managers section, LibreHardwareMonitor for drive details, and the
-  Komorebi, GlazeWM and Drives settings.
+  settings in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, a Window managers section,
+  LibreHardwareMonitor for drive details, and the Komorebi, GlazeWM and Drives settings.
 - `docs/glazewm.md`: removed. The README's Window managers section covers all three choices.
 - New screenshots of the bar and the Drives, Komorebi, calendar and control center popups.
 - `install.ps1`: dropped. The Addons window does its job, and the font step is gone.

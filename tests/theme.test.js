@@ -34,6 +34,17 @@ const cases = {
     borderAccent: { flavor: "mocha", accent: "blue", barBorder: "accent" },
     borderNone: { flavor: "mocha", barBorder: "none" },
     borderBogus: { flavor: "mocha", barBorder: "nonsense" },
+    fromFile: {
+        scheme: "dark",
+        settingsJson: '{ "darkFlavor": "macchiato", "accent": "blue", "radius": 4, "barBorder": "none" }',
+    },
+    fileWrongTypes: { flavor: "mocha", settingsJson: '{ "accent": 5, "radius": "big", "barBorder": null }' },
+    fileNotJson: { flavor: "mocha", settingsJson: "{ accent: blue" },
+    fileArray: { flavor: "mocha", settingsJson: '["blue"]' },
+    fileMissing: { flavor: "mocha", settingsFile: "C:/catelier-probe/nowhere/purrlescence.json" },
+    qmlWins: { flavor: "mocha", accent: "red", settingsJson: '{ "accent": "blue", "radius": 12 }' },
+    fileEdited: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: '{ "accent": "green" }' },
+    fileEmptied: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: "" },
 }
 for (const accent of ACCENTS)
     cases[`accent-${accent}`] = { flavor: "mocha", accent }
@@ -114,6 +125,29 @@ test("bar border: muted by default, the accent, or none", () => {
     assert.equal(results.borderNone.purrlescence.barBorderWidth, 0)
     assert.equal(results.borderBogus.bar.border, "#ff45475a")
     assert.equal(results.borderBogus.purrlescence.barBorderWidth, 1)
+})
+
+test("settings file: read when the theme starts, and again when it changes", () => {
+    const fromFile = results.fromFile
+    assert.equal(fromFile.purrlescence.flavor, "macchiato")
+    assert.equal(fromFile.colors.accent, "#ff8aadf4")
+    assert.equal(fromFile.popup.radius, 4)
+    assert.equal(fromFile.purrlescence.barBorderWidth, 0)
+    assert.equal(results.fileEdited.colors.accent, "#ffa6e3a1")
+    assert.equal(results.fileEmptied.colors.accent, "#ffcba6f7")
+})
+
+test("settings file: a wrong type, a broken file or no file leaves the defaults", () => {
+    for (const name of ["fileWrongTypes", "fileNotJson", "fileArray", "fileMissing"]) {
+        assert.equal(results[name].colors.accent, "#ffcba6f7", name)
+        assert.equal(results[name].popup.radius, 8, name)
+        assert.equal(results[name].purrlescence.barBorderWidth, 1, name)
+    }
+})
+
+test("settings file: what a theme sets in QML wins over it", () => {
+    assert.equal(results.qmlWins.colors.accent, "#fff38ba8")
+    assert.equal(results.qmlWins.popup.radius, 12)
 })
 
 test("radius and density", () => {
