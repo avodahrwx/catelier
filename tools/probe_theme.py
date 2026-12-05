@@ -5,7 +5,7 @@ python probe_theme.py <YASB source checkout> <themes folder> '<JSON list of sett
 Each settings object holds Purrlescence's properties, such as {"flavor": "mocha"}, and may hold "scheme": "dark" or
 "light" (the default) for Windows' mode. "settingsJson" is written to the settings file the theme reads, which is
 otherwise a file that doesn't exist, so the user's own is never read; "rewriteJson" replaces it once the theme is
-made, and the values are read after the theme has had time to notice. Run it with the checkout's own Python (its
+made, and then the theme's reloadSettings() runs, unless "reload" is false. Run it with the checkout's own Python (its
 .venv), which has YASB's packages. It opens no window.
 """
 
@@ -13,7 +13,6 @@ import json
 import os
 import sys
 import tempfile
-import time
 
 yasb_source, themes, settings_list = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 sys.path.insert(0, os.path.join(yasb_source, "src"))
@@ -21,7 +20,7 @@ os.environ["YASB_CONFIG_HOME"] = tempfile.mkdtemp(prefix="catelier-probe-")
 SETTINGS_FOLDER = tempfile.mkdtemp(prefix="catelier-probe-settings-")
 # Windows' own platform, not "offscreen": only it can switch between dark and light mode. No window is opened.
 
-from PyQt6.QtCore import Qt, QUrl  # noqa: E402
+from PyQt6.QtCore import QMetaObject, Qt, QUrl  # noqa: E402
 from PyQt6.QtGui import QColor, QGuiApplication  # noqa: E402
 from PyQt6.QtQml import QQmlComponent, QQmlEngine  # noqa: E402
 
@@ -58,8 +57,8 @@ for number, settings in enumerate(settings_list):
     if "settingsJson" in settings:
         write_text(settings_file, settings.pop("settingsJson"))
     rewrite = settings.pop("rewriteJson", None)
+    reload = settings.pop("reload", True)
     settings.setdefault("settingsFile", settings_file)
-    settings.setdefault("settingsInterval", 50)
     scheme = Qt.ColorScheme.Dark if settings.pop("scheme", "light") == "dark" else Qt.ColorScheme.Light
     app.styleHints().setColorScheme(scheme)
     app.processEvents()
@@ -75,10 +74,9 @@ for number, settings in enumerate(settings_list):
         sys.exit("\n".join(error.toString() for error in component.errors()))
     if rewrite is not None:
         write_text(settings_file, rewrite)
-        deadline = time.monotonic() + 0.5
-        while time.monotonic() < deadline:
-            app.processEvents()
-            time.sleep(0.01)
+        if reload:
+            QMetaObject.invokeMethod(theme, "reloadSettings")
+        app.processEvents()
     result = {group: {name: plain(theme.property(group).property(name)) for name in names}
               for group, names in GROUPS.items()}
     result["bar"]["font"] = theme.property("bar").property("font").family()

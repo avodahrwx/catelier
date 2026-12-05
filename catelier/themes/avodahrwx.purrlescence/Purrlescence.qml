@@ -10,8 +10,9 @@ import Yasb.Themes
 //
 //   { "accent": "blue", "barBorder": "accent" }
 //
-// The bar follows a saved change within a couple of seconds. A theme of your own that wraps Purrlescence can set the
-// options in QML instead, and what it sets wins over the file:
+// The theme reads it when it loads. After editing it by hand, run `yasbc reload`; the Preferences widget
+// (avodahrwx.preferences) applies its changes at once, through reloadSettings(). A theme of your own that wraps
+// Purrlescence can set the options in QML instead, and what it sets wins over the file:
 //
 //   import "avodahrwx.purrlescence"
 //
@@ -38,21 +39,22 @@ Theme {
     // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
     property string barBorder: setting("barBorder", "muted")
 
-    // The options file, and how often in milliseconds to look for a change to it
+    // The options file, read when the theme loads and again by reloadSettings()
     property string settingsFile: "%LOCALAPPDATA%\\YASB\\settings\\avodahrwx.purrlescence.json"
-    property int settingsInterval: 2000
-    // The file's text: "" when there's no file. Checking that it exists first keeps a missing file out of the log
-    property string settingsText: FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
+    // The settings files this theme reads, by addon id, so the Preferences widget knows its changes reached the bar
+    readonly property var settingsFiles: ["avodahrwx.purrlescence"]
+    // The file's text: "" when there's no file
+    property string settingsText: readSettingsFile()
     readonly property var userSettings: parseSettings(settingsText)
-    readonly property Timer settingsWatcher: Timer {
-        interval: purr.settingsInterval
-        running: true
-        repeat: true
-        onTriggered: {
-            const text = FileStore.exists(purr.settingsFile) ? FileStore.read(purr.settingsFile) : ""
-            if (text !== purr.settingsText)
-                purr.settingsText = text
-        }
+
+    // Checking that the file exists first keeps a missing file out of the log
+    function readSettingsFile(): string {
+        return FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
+    }
+
+    // Reads the options file again, for the Preferences widget after it saves the file
+    function reloadSettings() {
+        settingsText = readSettingsFile()
     }
 
     // The file's options as an object; anything that isn't a JSON object counts as no options, with a warning

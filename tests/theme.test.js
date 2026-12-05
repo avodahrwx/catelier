@@ -45,6 +45,9 @@ const cases = {
     qmlWins: { flavor: "mocha", accent: "red", settingsJson: '{ "accent": "blue", "radius": 12 }' },
     fileEdited: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: '{ "accent": "green" }' },
     fileEmptied: { flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: "" },
+    fileEditedNoReload: {
+        flavor: "mocha", settingsJson: '{ "accent": "blue" }', rewriteJson: '{ "accent": "green" }', reload: false,
+    },
 }
 for (const accent of ACCENTS)
     cases[`accent-${accent}`] = { flavor: "mocha", accent }
@@ -127,7 +130,7 @@ test("bar border: muted by default, the accent, or none", () => {
     assert.equal(results.borderBogus.purrlescence.barBorderWidth, 1)
 })
 
-test("settings file: read when the theme starts, and again when it changes", () => {
+test("settings file: read when the theme starts, and again by reloadSettings()", () => {
     const fromFile = results.fromFile
     assert.equal(fromFile.purrlescence.flavor, "macchiato")
     assert.equal(fromFile.colors.accent, "#ff8aadf4")
@@ -135,6 +138,10 @@ test("settings file: read when the theme starts, and again when it changes", () 
     assert.equal(fromFile.purrlescence.barBorderWidth, 0)
     assert.equal(results.fileEdited.colors.accent, "#ffa6e3a1")
     assert.equal(results.fileEmptied.colors.accent, "#ffcba6f7")
+})
+
+test("settings file: nothing reads it again on its own", () => {
+    assert.equal(results.fileEditedNoReload.colors.accent, "#ff89b4fa")
 })
 
 test("settings file: a wrong type, a broken file or no file leaves the defaults", () => {
