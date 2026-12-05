@@ -123,3 +123,22 @@ No settings yet, so nothing changes. When it gets some, it follows the same cont
 
 The earlier per-addon files (`avodahrwx.purrlescence.json`) are no longer read. The only one in use held the default
 border, so nothing needs moving; it can be deleted.
+
+## Revision, 2026-12-05: Prefs hands addons their settings
+
+So that an addon needn't carry the same 35 lines of file reading, Prefs reads the file and hands each addon on its bar
+its section. The contract becomes `settingsId`, a writable `property var userSettings: ({})`, and optionally
+`prefsItems` and `prefsTitle`.
+
+- Prefs hands the sections over once the bar is built (`Qt.callLater` from `Component.onCompleted`), after each Apply
+  to the addons whose section changed, and again when the bar's theme changes, since YASB swaps in a new theme object
+  when only the theme's file was saved.
+- An addon with a `reloadSettings()` still reads the file itself: Prefs calls that instead, and leaves its
+  `userSettings` alone. Purrlescence stays this way, so it works without Prefs.
+- The cost: an addon that leaves the reading to Prefs runs on its defaults on a bar without Prefs. AUTHORS.md says so.
+- Measured on the live bar with a push-only Purrlescence and an accent border, by sampling the outline's pixel about
+  every 7 ms: no frame showed the default border on `yasbc reload` (the bar fades in already in the accent), none
+  after saving `themes\catelier.qml` once the theme-change hand-over was added (before it, the border fell back to
+  muted and stayed), and Apply changed it at once.
+- The aim is to propose built-in settings reading to YASB (a type in `import Yasb` that reads an addon's section of the
+  setup's file and says when it changes), after which Prefs would only write the file and gather entries.
