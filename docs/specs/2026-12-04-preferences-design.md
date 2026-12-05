@@ -1,6 +1,6 @@
 # Preferences: a settings panel for YASB 3 setups
 
-Date: 2026-12-04. Status: design approved, not built.
+Date: 2026-12-04. Status: built (see docs/plans/2026-12-04-preferences.md).
 
 ## Goal
 
@@ -79,8 +79,8 @@ An icon-only button. Its options:
 | --- | --- |
 | `title` | `"Settings"`: the popup's header |
 | `tooltip` | the title |
-| `icon` | three vertical dots: Segoe Fluent's glyph if it has one, otherwise `⋮` (U+22EE) from Segoe UI Symbol |
-| `iconFont`, `iconSize` | the theme's bar icon font and size, or Segoe UI Symbol for U+22EE |
+| `icon`, `iconRotation` | Segoe Fluent's "more" dots (``), turned 90° upright: Fluent has no vertical dots, and U+22EE in Segoe UI Symbol is too thin beside Fluent icons |
+| `iconFont`, `iconSize` | the theme's bar icon font and size |
 | `textColor` | `theme.colors.textSecondary` |
 | `items` | `[]` |
 
