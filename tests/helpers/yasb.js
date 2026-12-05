@@ -1,5 +1,5 @@
 // Finds the YASB source checkout and the yasb skill's check.py, and runs them for the tests.
-// Defaults: the checkout in ~/projects/yasb with its packages in .venv, and the newest check.py in the yasb plugin's
+// Defaults: the checkout in ~/src/yasb with its packages in .venv, and the newest check.py in the yasb plugin's
 // cache. tools/local.json (see tools/local.example.json) can name others.
 const fs = require("node:fs")
 const os = require("node:os")
@@ -11,7 +11,7 @@ const config = path.join(repo, "catelier")
 const localFile = path.join(repo, "tools", "local.json")
 const local = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, "utf8")) : {}
 
-const yasbSource = local.yasbSource ?? path.join(os.homedir(), "projects", "yasb")
+const yasbSource = local.yasbSource ?? path.join(os.homedir(), "src", "yasb")
 const python = path.join(yasbSource, ".venv", "Scripts", "python.exe")
 
 function findCheckPy() {

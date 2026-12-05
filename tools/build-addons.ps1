@@ -14,7 +14,7 @@
     and the id is <login>.<name> in lower case and matches the manifest's place. A theme, layout or widget needs a
     <Name>.qml next to its manifest (Name being the part of the id after the dot, in any case), and a theme folder
     holds nothing else. Then the yasb skill's check.py runs once on the whole catelier folder, which compiles every
-    QML file against a YASB source checkout. The checkout is tools\local.json's yasbSource, or ~\projects\yasb; the
+    QML file against a YASB source checkout. The checkout is tools\local.json's yasbSource, or ~\src\yasb; the
     script is tools\local.json's checkPy, or the newest one in the yasb skill's plugin cache.
 
 .PARAMETER SkipCheck
@@ -117,7 +117,7 @@ function Find-CheckTool {
         $json = Get-Content $localFile -Raw | ConvertFrom-Json
         foreach ($p in $json.PSObject.Properties) { $local[$p.Name] = $p.Value }
     }
-    $yasb = if ($local.ContainsKey('yasbSource')) { $local['yasbSource'] } else { Join-Path $HOME 'projects\yasb' }
+    $yasb = if ($local.ContainsKey('yasbSource')) { $local['yasbSource'] } else { Join-Path $HOME 'src\yasb' }
     $python = Join-Path $yasb '.venv\Scripts\python.exe'
     if (-not (Test-Path $python)) {
         throw "No YASB checkout with a .venv at $yasb. Set yasbSource in tools\local.json, or use -SkipCheck"
