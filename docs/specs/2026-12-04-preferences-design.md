@@ -100,7 +100,8 @@ A `BackdropPopup` placed like our other popups:
 ### Behavior
 
 - **Opening** reads every file the entries name. This is the only time the widget reads them on its own.
-- **Changes stay pending** until Apply or close. Apply is disabled while nothing is pending.
+- **Changes stay pending** until Apply, or until the user answers the prompt on closing. Apply is disabled while
+  nothing is pending.
 - **Apply** saves each file with pending changes, then has every copy of the widget reload its bar:
   1. Read the file again just before writing, so a hand edit made while the popup was open isn't lost.
   2. Set the changed keys, and remove each key whose value equals its entry's `default`, so the file holds only real
@@ -111,8 +112,15 @@ A `BackdropPopup` placed like our other popups:
 - **Reload YASB** appears after an Apply that changed a file no bar's theme or layout lists in `settingsFiles`. It
   runs `yasbc reload` through `Process`.
 - **Reset to defaults** sets every entry back to its default as a pending change, so the user can look before applying.
-- **Closing** the popup (a click outside, or Escape) applies anything pending. A change closing applies to a file no
-  bar reloads shows up at the next reload, as there's no popup left to offer the button.
+- **Closing with nothing pending** works like any popup: a click outside, a press on the bar, Escape or the button.
+- **Closing with changes pending** asks first. While anything is pending the popup is `pinned`, so losing focus or a
+  press on the bar no longer closes it. Instead those, a click on the widget's button and Escape show a bar at the
+  bottom of the popup: "Apply your changes?" with **Apply** and **Discard**. Apply saves and closes (or stays open
+  with Reload YASB when that's needed); Discard drops the pending changes and closes. Going back to the panel's
+  controls hides the bar again. The popup stays on screen while it asks, even over another window.
+- **Escape** reaches `BackdropPopup.close()` directly, so the widget's popup replaces `close()` with its own that asks
+  when changes are pending. QML lets a type override its base's function, but this has to be checked in the build; if
+  it doesn't work, Escape discards the pending changes, as Escape does in a dialog.
 - A bar without the widget hears nothing, and catches up at the next reload. Catelier puts the widget on both bars.
 
 ### Errors
@@ -183,8 +191,8 @@ All seven are in `avodahrwx.purrlescence`'s file.
   refused), the pending set, and the files no bar reloads.
 - The theme probe calls Purrlescence's `reloadSettings()` after rewriting the file, replacing the timer test.
 - The QML compile test covers the new files; the tooltip-copy test gets the new copy.
-- By hand on the live bar: each control, Apply with the popup open, close to apply, Reset, Reload YASB for a file no
-  bar reloads, and a broken JSON file.
+- By hand on the live bar: each control, Apply with the popup open, closing with changes pending (Apply, Discard,
+  Escape, a click on another window), Reset, Reload YASB for a file no bar reloads, and a broken JSON file.
 
 ## Out of scope
 
