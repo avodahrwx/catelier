@@ -40,6 +40,7 @@ $addons = [ordered]@{
     'avodahrwx.glazewm'      = Join-Path $config 'widgets\avodahrwx.glazewm'
     'avodahrwx.drives'       = Join-Path $config 'widgets\avodahrwx.drives'
     'avodahrwx.prefs'        = Join-Path $config 'widgets\avodahrwx.prefs'
+    'avodahrwx.displays'     = Join-Path $config 'widgets\avodahrwx.displays'
 }
 
 if (Test-Path $dist) {

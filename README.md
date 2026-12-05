@@ -205,6 +205,10 @@ Prefs is the dots button at the right end of the bar. It opens a short list of s
 
 The entries come from the addons themselves: Purrlescence brings its own, and so does any addon you add to a bar that supports Prefs, with nothing to set up. `widgets\CatelierPrefs\CatelierPrefs.qml` sets the panel's title, and can list entries of your own to show first. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [AUTHORS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to list entries for your own setup and how to make your own theme, layout or widget read its settings.
 
+## Displays
+
+The monitor icon next to the dots button switches the display layout: Extended, Mirrored, or one monitor alone, as Win+P does. Its popup also has each monitor's brightness and contrast, and with three or more monitors a switch to turn each one on or off. A right click swaps between two layouts, Extended and the main display alone until you pick others in Prefs. Displays is its own addon, made in [yasb-addons-displays](https://github.com/avodahrwx/yasb-addons-displays).
+
 ## Related
 
 Catelier is the bar in my own desktop setup. These are the projects around it:
