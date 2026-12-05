@@ -98,6 +98,8 @@ The execution policy flag applies to that one run. Every run prints one JSON obj
   monitors apart. A monitor without a serial falls back to Windows' device path, which changes with the port.
 - `name` is the monitor's own name from the EDID.
 - `connection` is the output type Windows reports (`DisplayPort`, `HDMI`, `Internal` and so on), or `""`.
+- `hmonitor` is the Windows handle (HMONITOR) of the display an active monitor shows, the same number YASB's
+  `DisplayBrightness` rows carry as `monitor`; `0` for an inactive monitor. Mirrored monitors share one.
 
 ### `set LAYOUT`
 
@@ -141,8 +143,9 @@ Layout A from the brainstorm, in Catelier's popup style (`BackdropPopup`, theme 
    switch combination, none is. The two tiles of the right-click pair carry a small swap mark. Tiles are disabled
    while `busy`, and a `LoadingLine` shows at the top of the popup.
 2. **Monitors**: a card per monitor, in Windows' order, with its name, `Monitor N`, the connection type and "Main
-   display" when it is. Brightness and contrast sliders come from the `DisplayBrightness` row with the same name;
-   a monitor without DDC/CI has no sliders. An inactive monitor's card is dimmed and has no sliders.
+   display" when it is. Brightness and contrast sliders come from the `DisplayBrightness` row whose `monitor`
+   equals the monitor's `hmonitor` (its Windows handle, which the helper reports), so identical or unnamed monitors
+   still match; a monitor without DDC/CI has no sliders. An inactive monitor's card is dimmed and has no sliders.
 3. **Switches**: with three or more monitors, each card has an on/off switch, which runs `set custom:...` with the
    monitors left on. The last switch that's on can't be turned off.
 4. **Error line**: when `error` is set, one line under the tiles, such as "Windows couldn't switch to Mirrored".
