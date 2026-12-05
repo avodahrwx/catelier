@@ -1033,8 +1033,20 @@ Item {
         theme: root.theme
         backdropItem: surface
         pinned: root.pendingCount > 0
-        enter: NumberAnimation { target: panel; property: "reveal"; to: 1; duration: root.settings.popupOpenDuration; easing.type: Easing.OutCubic }
-        exit: NumberAnimation { target: panel; property: "reveal"; to: 0; duration: root.settings.popupCloseDuration; easing.type: Easing.InCubic }
+        enter: NumberAnimation {
+            target: panel
+            property: "reveal"
+            to: 1
+            duration: root.settings.popupOpenDuration
+            easing.type: Easing.OutCubic
+        }
+        exit: NumberAnimation {
+            target: panel
+            property: "reveal"
+            to: 0
+            duration: root.settings.popupCloseDuration
+            easing.type: Easing.InCubic
+        }
         onVisibleChanged: {
             if (!visible) {
                 reveal = 0
@@ -1348,9 +1360,6 @@ Item {
     }
 }
 ```
-
-The two `enter:`/`exit:` lines run past 120 characters, as the same lines in `Drives.qml` do; keep them as one line
-each to match.
 
 - [ ] **Step 7: Compile and check**
 
