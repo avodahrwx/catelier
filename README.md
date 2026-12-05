@@ -118,9 +118,18 @@ If you don't want the widget, remove `"ssd_health"` from the `metrics` group in 
 - **Disk:** the disk widget shows drive `C`. To list more drives in its popup, add them to `volume_labels` under the `disk` widget, for example `["C", "D"]`.
 - **GitHub:** the GitHub widget signs in with OAuth the first time you open it. It's hidden until you have unread notifications.
 
-## Related
+## More for YASB
 
-Catelier is the bar in my own desktop setup. These are the projects around it:
+- [YASB](https://github.com/amnweb/yasb): the status bar for Windows that these addons run on.
+- [yasb-addons](https://github.com/amnweb/yasb-addons): the official collection of YASB addons.
+
+### My Custom Themes & Addons
+
+- [Catelier](https://github.com/avodahrwx/catelier): a Catppuccin bar for YASB 3, with its Purrlescence theme, Taboret layout and widgets for komorebi and GlazeWM. It comes with Prefs, Displays and Drives.
+- [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
+- [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
+
+## Related
 
 - **[dotfiles-windows](https://github.com/simsrw73/dotfiles-windows)**: My whole Windows setup, managed with chezmoi: `~/.config`, the PowerShell profile, apps, keys and secrets. The other projects here are either used by it or published from it.
 - **[w11dwm-config](https://github.com/simsrw73/w11dwm-config)**: The keyboard-driven tiling desktop (komorebi, AutoHotkey, yasb, Flow Launcher, wpm), copied out of dotfiles-windows to share and discuss. Its key bindings, app launcher and window switcher are built on Legend.ahk.
