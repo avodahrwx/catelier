@@ -24,6 +24,8 @@ BarBase {
 
     color: theme.bar.background
     radius: purr?.radius ?? 8
+    // Purrlescence's barBorder setting; with another theme, no outline
+    border.width: purr?.barBorderWidth ?? 0
     padding: 4
 
     PillSlot {

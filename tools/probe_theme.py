@@ -31,7 +31,7 @@ GROUPS = {"colors": COLORS, "bar": ["background", "border"], "popup": ["backgrou
           "menu": ["background", "border", "radius"]}
 EXTRAS = ["flavor", "pill", "radius", "pillRadius", "itemRadius", "compact", "pillInset", "pillGap", "pillPadding",
           "iconPillPadding", "widgetSpacing", "rowSpacing", "popupPadding", "workspacePaddingX", "workspacePaddingY",
-          "workspaceSpacing"]
+          "workspaceSpacing", "barBorderWidth"]
 
 
 def plain(value):

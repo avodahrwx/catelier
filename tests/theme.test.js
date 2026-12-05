@@ -31,6 +31,9 @@ const cases = {
     negative: { flavor: "mocha", radius: -3 },
     compact: { flavor: "mocha", radius: 4, density: "compact" },
     bogusDensity: { flavor: "mocha", density: "nonsense" },
+    borderAccent: { flavor: "mocha", accent: "blue", barBorder: "accent" },
+    borderNone: { flavor: "mocha", barBorder: "none" },
+    borderBogus: { flavor: "mocha", barBorder: "nonsense" },
 }
 for (const accent of ACCENTS)
     cases[`accent-${accent}`] = { flavor: "mocha", accent }
@@ -101,6 +104,16 @@ test("translucency", () => {
     assert.equal(results.medium.menu.background, "#ff181825")
     assert.equal(results.strong.bar.background, "#3311111b")
     assert.equal(results.strong.purrlescence.pill, "#991f202d")
+})
+
+test("bar border: muted by default, the accent, or none", () => {
+    assert.equal(results.mocha.bar.border, "#ff45475a")
+    assert.equal(results.mocha.purrlescence.barBorderWidth, 1)
+    assert.equal(results.borderAccent.bar.border, "#ff89b4fa")
+    assert.equal(results.borderAccent.purrlescence.barBorderWidth, 1)
+    assert.equal(results.borderNone.purrlescence.barBorderWidth, 0)
+    assert.equal(results.borderBogus.bar.border, "#ff45475a")
+    assert.equal(results.borderBogus.purrlescence.barBorderWidth, 1)
 })
 
 test("radius and density", () => {

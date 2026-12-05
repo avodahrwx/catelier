@@ -30,6 +30,8 @@ Theme {
     property real radius: 8
     // "relaxed" (the default) or "compact": the space between and inside items
     property string density: "relaxed"
+    // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
+    property string barBorder: "muted"
 
     readonly property var palettes: ({
         latte: {
@@ -169,6 +171,7 @@ Theme {
     readonly property var roles: makeRoles(flavorPalette, flavorName === "latte", accent,
         glassLevels[translucency] ?? glassLevels.off)
     readonly property var metrics: makeMetrics(radius, density)
+    readonly property color barBorderColor: barBorder === "accent" ? roles.accent : flavorPalette.surface1
     // Inter when it's installed, otherwise the font that ships with Windows 11
     readonly property string fontFamily: Qt.fontFamilies().indexOf("Inter") >= 0 ? "Inter" : "Segoe UI Variable Text"
 
@@ -191,6 +194,8 @@ Theme {
         readonly property int workspacePaddingX: purr.metrics.workspacePaddingX
         readonly property int workspacePaddingY: purr.metrics.workspacePaddingY
         readonly property int workspaceSpacing: purr.metrics.workspaceSpacing
+        // The bar's outline; its color is bar.border
+        readonly property int barBorderWidth: purr.barBorder === "none" ? 0 : 1
     }
 
     colors {
@@ -221,7 +226,7 @@ Theme {
 
     bar {
         background: purr.roles.bar
-        border: purr.roles.border
+        border: purr.barBorderColor
         font.family: purr.fontFamily
         font.pixelSize: 13
         font.weight: Font.Medium

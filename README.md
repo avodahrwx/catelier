@@ -74,6 +74,7 @@ Purrlescence {
     translucency: "off"
     radius: 8
     density: "relaxed"
+    barBorder: "muted"
 }
 ```
 
@@ -82,6 +83,7 @@ Purrlescence {
 - `translucency`: `off`, `subtle`, `medium` or `strong`, which sets how much of the blurred desktop shows through. It needs **Transparency effects** on in Windows **Settings → Personalization → Colors**. The pills keep more of their color than the bar, so their text stays readable, and popups stay nearly solid.
 - `radius`: corners in pixels. 0 is square, 8 is the default, and 16 or more makes the pills capsules. Corners inside YASB's own popups are fixed in its widgets for now.
 - `density`: `relaxed` or `compact`, the space between and inside pills.
+- `barBorder`: a 1 px line around the bar. `muted` (the default) draws it in surface1, `accent` in your accent color, and `none` leaves it off.
 
 Latte is adjusted for contrast. Catppuccin's dim grays are too faint on a light background, so in Latte the bar and popups use the lightest shades and each text level is one step darker. Colors still come only from the Catppuccin palette.
 

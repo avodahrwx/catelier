@@ -140,6 +140,8 @@ Purrlescence {
     radius: 8
     // "relaxed" (the default, YASB 2's spacing) or "compact"
     density: "relaxed"
+    // A 1 px line round the bar: "muted" (surface1, the default), "accent" or "none"
+    barBorder: "muted"
 }
 ```
 
@@ -184,7 +186,7 @@ Both limits could be lifted upstream: see [Upstream](#upstream).
 
 ### Properties
 
-`flavor`, `darkFlavor`, `accent`, `translucency`, `radius` and `density`, as above. Their defaults are the ones shown
+`flavor`, `darkFlavor`, `accent`, `translucency`, `radius`, `density` and `barBorder`, as above. Their defaults are the ones shown
 in `catelier.qml`.
 
 ### Palettes
@@ -207,6 +209,7 @@ Frappé and Macchiato map like Mocha. Latte trades shades for contrast, as it do
 | `bar.background` | crust | crust | The bar |
 | `purrlescence.pill` | surface0 at 45% over crust | base | Pills (see below) |
 | `colors.border`, `popup.border`, `menu.border` | surface0 | surface0 | Outlines |
+| `bar.border` | surface1, or the accent with `barBorder: "accent"` | the same | The bar's outline. YASB 2 used surface0 (`border_color: "#313244"`), which barely shows against crust |
 | `colors.accent` | the chosen accent | the chosen accent | Focus |
 | `colors.warning` | peach | peach | Something waiting for you, or a warning reading |
 | `colors.critical` | red | red | Critical readings, the power button |
@@ -243,6 +246,7 @@ readonly property QtObject purrlescence: QtObject {
     property int workspacePaddingX
     property int workspacePaddingY
     property int workspaceSpacing
+    property int barBorderWidth   // 1, or 0 with barBorder: "none"
 }
 ```
 
@@ -315,7 +319,8 @@ always_on_top: false
 animation: { type: fade, duration: 200 }
 ```
 
-Bar radius from `radius`, 8 by default (Windows 11's normal corner). Thickness and insets are tuned on screen so the
+Bar radius from `radius`, 8 by default (Windows 11's normal corner). Taboret draws the outline with BarBase's `border`:
+`barBorderWidth` wide in `bar.border`, and none with another theme. Thickness and insets are tuned on screen so the
 pills match YASB 2.
 
 `backdrop: true` is always on; with translucency `off` the fill is opaque and the blur doesn't show.

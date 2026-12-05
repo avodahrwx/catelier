@@ -15,4 +15,6 @@ Purrlescence {
     radius: 8
     // "relaxed" or "compact": the space between and inside items
     density: "relaxed"
+    // A 1 px line round the bar: "muted", "accent" or "none"
+    barBorder: "muted"
 }
