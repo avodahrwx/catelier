@@ -6,7 +6,8 @@ const { config } = require("./helpers/yasb")
 const logic = require(path.join(config, "widgets", "avodahrwx.preferences", "preferences-logic.js"))
 const file = "avodahrwx.purrlescence"
 const border = { label: "Border", file, key: "barBorder", type: "choice", default: "muted",
-    choices: [{ value: "none", label: "None" }, { value: "muted", label: "Muted" }, { value: "accent", label: "Accent" }] }
+    choices: [{ value: "none", label: "None" }, { value: "muted", label: "Muted" },
+        { value: "accent", label: "Accent" }] }
 const flavor = { label: "Flavor", file, key: "flavor", type: "choice", default: "auto",
     choices: ["auto", "latte", "frappe", "macchiato", "mocha"] }
 const accent = { label: "Accent", file, key: "accent", type: "choice", default: "mauve",
