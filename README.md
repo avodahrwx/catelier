@@ -63,7 +63,7 @@ To use only part of Catelier with your own bar, install that part instead:
 
 ## Settings
 
-Change your settings in the panel that opens from the dots button at the right end of the bar. Pick what you like and press **Apply** to see it at once; closing the panel with changes you haven't applied asks whether to keep them. The panel saves them in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, and you can also edit that file yourself. Make the file and the `settings` folder if they aren't there yet. The file sits outside your config folder, so updating Catelier, Purrlescence or any widget never touches it, and it isn't part of this repository. Put in only the settings you want to change; anything you leave out keeps its default. After editing the file by hand, run `yasbc reload` to see the change.
+Change your settings in the panel that opens from the dots button at the right end of the bar. Pick what you like and press **Apply** to see it at once; closing the panel with changes you haven't applied asks whether to keep them. The panel saves them in `%LOCALAPPDATA%\YASB\settings\avodahrwx.purrlescence.json`, and you can also edit that file yourself. The panel makes the file and the `settings` folder the first time you apply a change. A file you make yourself must hold a JSON object such as `{}`. The panel leaves an empty or unreadable file alone and says so. The file sits outside your config folder, so updating Catelier, Purrlescence or any widget never touches it, and it isn't part of this repository. Put in only the settings you want to change; anything you leave out keeps its default. After editing the file by hand, run `yasbc reload` to see the change.
 
 ```json
 {
@@ -186,7 +186,7 @@ Hours on and data written are shown but never warn, since age alone doesn't mean
 
 ## Preferences
 
-The preferences widget is a button that opens a short list of settings you choose, for your theme, layout and widgets together. Each entry changes one setting in an addon's settings file, `%LOCALAPPDATA%\YASB\settings\<addon id>.json`, which updates never touch. **Apply** saves the files and has each bar's theme and layout read them again; closing with changes not applied asks whether to apply or discard them.
+The preferences widget is a button that opens a short list of settings you choose, for your theme, layout and widgets together. Each entry changes one setting in an addon's settings file, `%LOCALAPPDATA%\YASB\settings\<addon id>.json`, which updates never touch. **Apply** saves the files and has each bar's theme and layout read them again; closing with changes not applied asks whether to apply or discard them. A bar without the widget catches up at the next reload, so put the widget on every bar.
 
 List your entries in a settings copy, the way `widgets\CatelierPreferences` does:
 
@@ -220,7 +220,7 @@ Addon.Preferences {
 | `min`, `max`, `step` | for `number` | The slider's range and step |
 | `unit` | no | Shown after a number, such as `px` |
 
-An entry that breaks these rules is left out, and YASB's log says why. The widget's other options are `tooltip`, `icon`, `iconRotation`, `iconFont`, `iconSize` and `textColor`.
+An entry that breaks these rules is left out, and YASB's log says why. The widget's other options are `tooltip`, `icon`, `iconRotation`, `iconFont`, `iconSize` and `textColor`, plus `settingsFolder` and options for the popup's colors, fonts and sizes.
 
 For an addon of your own to take changes while YASB runs, read its file when it loads, and give it a `reloadSettings()` function that reads the file again and a `settingsFiles` list with its addon id. Purrlescence does both. Changes to an addon without them apply when YASB loads it again, and the panel offers a **Reload YASB** button for that.
 

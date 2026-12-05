@@ -79,7 +79,7 @@ An icon-only button. Its options:
 | --- | --- |
 | `title` | `"Settings"`: the popup's header |
 | `tooltip` | the title |
-| `icon`, `iconRotation` | Segoe Fluent's "more" dots (``), turned 90° upright: Fluent has no vertical dots, and U+22EE in Segoe UI Symbol is too thin beside Fluent icons |
+| `icon`, `iconRotation` | Segoe Fluent's "more" dots (`U+E712`), turned 90° upright: Fluent has no vertical dots, and U+22EE in Segoe UI Symbol is too thin beside Fluent icons |
 | `iconFont`, `iconSize` | the theme's bar icon font and size |
 | `textColor` | `theme.colors.textSecondary` |
 | `items` | `[]` |

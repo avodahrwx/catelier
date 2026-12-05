@@ -69,13 +69,25 @@ test("entries: items that aren't a list make no entries", () => {
     assert.deepEqual(logic.checkEntries(undefined), { entries: [], problems: [] })
 })
 
+test("an existing file with no text is unreadable, so it is refused", () => {
+    const refused = "is empty or couldn't be read"
+    assert.deepEqual(logic.parseSettings("", true), { ok: false, values: {}, error: refused })
+    assert.deepEqual(logic.parseSettings(" \n", true), { ok: false, values: {}, error: refused })
+    assert.deepEqual(logic.mergeSettings("", true, { radius: 4 }, { radius: 8 }),
+        { ok: false, text: "", error: refused })
+    assert.deepEqual(logic.parseSettings("", false), { ok: true, values: {}, error: "" })
+    assert.deepEqual(logic.mergeSettings("", false, { radius: 4 }, { radius: 8 }),
+        { ok: true, text: '{\n  "radius": 4\n}\n', error: "" })
+})
+
 test("parsing a settings file", () => {
-    assert.deepEqual(logic.parseSettings(""), { ok: true, values: {}, error: "" })
-    assert.deepEqual(logic.parseSettings("  \n"), { ok: true, values: {}, error: "" })
-    assert.deepEqual(logic.parseSettings('{ "accent": "blue" }'), { ok: true, values: { accent: "blue" }, error: "" })
-    assert.deepEqual(logic.parseSettings("{ accent"), { ok: false, values: {}, error: "isn't valid JSON" })
-    assert.deepEqual(logic.parseSettings("[1]"), { ok: false, values: {}, error: "should hold one JSON object" })
-    assert.deepEqual(logic.parseSettings("null"), { ok: false, values: {}, error: "should hold one JSON object" })
+    assert.deepEqual(logic.parseSettings("", false), { ok: true, values: {}, error: "" })
+    assert.deepEqual(logic.parseSettings("  \n", false), { ok: true, values: {}, error: "" })
+    assert.deepEqual(logic.parseSettings('{ "accent": "blue" }', true),
+        { ok: true, values: { accent: "blue" }, error: "" })
+    assert.deepEqual(logic.parseSettings("{ accent", true), { ok: false, values: {}, error: "isn't valid JSON" })
+    assert.deepEqual(logic.parseSettings("[1]", true), { ok: false, values: {}, error: "should hold one JSON object" })
+    assert.deepEqual(logic.parseSettings("null", true), { ok: false, values: {}, error: "should hold one JSON object" })
 })
 
 test("a file's value, or the default when it doesn't fit", () => {
@@ -115,13 +127,14 @@ test("pending changes grouped by file", () => {
 
 test("merging changes into a file", () => {
     const defaults = { barBorder: "muted", radius: 8 }
-    assert.deepEqual(logic.mergeSettings("", { barBorder: "accent" }, defaults),
+    assert.deepEqual(logic.mergeSettings("", false, { barBorder: "accent" }, defaults),
         { ok: true, text: '{\n  "barBorder": "accent"\n}\n', error: "" })
-    assert.deepEqual(logic.mergeSettings('{ "accent": "blue", "barBorder": "none" }', { barBorder: "muted" }, defaults),
+    assert.deepEqual(
+        logic.mergeSettings('{ "accent": "blue", "barBorder": "none" }', true, { barBorder: "muted" }, defaults),
         { ok: true, text: '{\n  "accent": "blue"\n}\n', error: "" })
-    assert.deepEqual(logic.mergeSettings('{ "radius": 4 }', { radius: 8 }, defaults),
+    assert.deepEqual(logic.mergeSettings('{ "radius": 4 }', true, { radius: 8 }, defaults),
         { ok: true, text: "{}\n", error: "" })
-    assert.deepEqual(logic.mergeSettings("{ broken", { radius: 4 }, defaults),
+    assert.deepEqual(logic.mergeSettings("{ broken", true, { radius: 4 }, defaults),
         { ok: false, text: "", error: "isn't valid JSON" })
 })
 

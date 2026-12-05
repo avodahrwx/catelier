@@ -130,8 +130,8 @@ file per addon id. The file holds only what the user changes:
 ```
 
 Purrlescence reads it with FileStore once, when the theme loads, and again in `reloadSettings()`, which the
-Preferences widget calls after saving. A hand edit applies at the next `yasbc reload`. It checks `FileStore.exists`
-first, because `FileStore.read` logs a missing file. Each option is `setting(name, default)`:
+Preferences widget calls after saving. A hand edit applies at the next `yasbc reload`. Each read checks
+`FileStore.exists` first, because `FileStore.read` logs a missing file. Each option is `setting(name, default)`:
 
 - A file that isn't a JSON object counts as empty, with a warning in the log.
 - A value whose JSON type differs from the default's (`"8"` for `radius`) keeps the default.
@@ -182,8 +182,7 @@ Both limits could be lifted upstream: see [Upstream](#upstream).
 ### Properties
 
 `flavor`, `darkFlavor`, `accent`, `translucency`, `radius`, `density` and `barBorder`, read from the settings file
-above, with the defaults the README lists. `settingsFile` names the file, and `reloadSettings()` reads it
-again.
+above, with the defaults the README lists. `settingsFile` names the file, and `reloadSettings()` reads it again.
 
 ### Palettes
 
