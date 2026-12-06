@@ -34,3 +34,9 @@ test("the GlazeWM widget has the same LayoutGlyph.qml as the Komorebi widget",
     { skip: !custom.includes("avodahrwx.glazewm") }, () => {
         assertSame(path.join(widgets, "avodahrwx.glazewm", "LayoutGlyph.qml"), glyph)
     })
+
+// Prefs and Displays carry the same section component under their own names
+test("Prefs and Displays have the same section component", () => {
+    assertSame(path.join(widgets, "avodahrwx.prefs", "PrefsSection.qml"),
+        path.join(widgets, "avodahrwx.displays", "DisplaysSection.qml"))
+})
