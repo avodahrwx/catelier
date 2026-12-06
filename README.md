@@ -213,6 +213,9 @@ The monitor icon to the left of the volume switches the display layout: Extended
 
 - [YASB](https://github.com/amnweb/yasb): the status bar for Windows that these addons run on.
 - [yasb-addons](https://github.com/amnweb/yasb-addons): the official collection of YASB addons.
+
+### My Custom Themes & Addons
+
 - [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
 - [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness, contrast, resolution, refresh rate, HDR, orientation and main display.
 - [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
