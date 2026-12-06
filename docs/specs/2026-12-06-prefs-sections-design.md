@@ -42,7 +42,8 @@ Two groups may share a title (an author repeats a heading). They stay separate g
 with a short height animation, focusable, opened with Enter, Space or a click. The caller binds `open` and changes it
 in `toggled()`.
 
-Both copies gain a badge at the right end of the header:
+Both copies gain `restColor` (default transparent), the header's fill when the pointer isn't on it and it has no
+focus; Displays leaves it transparent. They also gain a badge at the right end of the header:
 
 - `badge` (int, default 0): the number shown. At 0 the badge is hidden and takes no room.
 - `badgeColor` and `badgeTextColor`: its fill and its text.
@@ -86,7 +87,9 @@ it back to the saved value takes it out of `pending`, so the mark goes with it.
 The file is `%LOCALAPPDATA%\YASB\avodahrwx.prefs.sections.json`, a JSON object such as
 `{ "Komorebi": true, "Displays": false }`, read and written with FileStore.
 
-- A heading not in the file starts closed.
+- A heading not in the file starts closed, except the first section when no rows sit above it: that one starts
+  open, so a panel with a single section (or one the user hasn't touched) shows its settings at once. Once the user
+  toggles it, the file decides. The rule is `sectionOpen(saved, title, first)` in `prefs-logic.js`.
 - A missing file, a file that isn't a JSON object, or a value that isn't true or false counts as closed. Prefs shows no
   error for it, and the next toggle writes a good file.
 - Headings that no longer exist stay in the file. They cost nothing and come back if the addon returns.
@@ -101,11 +104,13 @@ New options in `Settings`. The first three have the same defaults as Displays:
 - `chevronClosed`: the chevron of a closed section, default `""`.
 - `chevronOpen`: the chevron of an open section, default `""`.
 - `popupHoverColor`: the header's colour under the pointer or with focus, default `theme.colors.hover`.
+- `popupSectionColor`: the header's resting fill, a faint band that sets it off from the rows, default
+  `Qt.alpha(theme.colors.text, 0.06)`. It never uses the accent colour, which marks changed rows and badges.
 - `popupChangedColor`: a changed row's label, default `theme.colors.accent`.
 - `badgeColor`: the badge's fill, default `theme.colors.accent`.
 - `badgeTextColor`: the badge's number, default `theme.colors.textOnAccent`.
 
-The header uses `popupStrongFont` for the title, `popupSecondaryTextColor` for the title, and the bar's icon
+The header uses `popupStrongFont` for the title, `popupTextColor` for the title, and the bar's icon
 font for the chevron.
 
 ## Tests
