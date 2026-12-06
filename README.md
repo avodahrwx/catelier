@@ -207,14 +207,14 @@ The entries come from the addons themselves: Purrlescence brings its own, and so
 
 ## Displays
 
-The monitor icon to the left of the volume switches the display layout: Extended, Mirrored, or one monitor alone, as Win+P does. Its popup also has each monitor's brightness and contrast, and with three or more monitors a switch to turn each one on or off. A right click swaps between two layouts, Extended and the main display alone until you pick others in Prefs. Displays is its own addon, made in [yasb-addons-displays](https://github.com/avodahrwx/yasb-addons-displays).
+The monitor icon to the left of the volume switches the display layout: Extended, Mirrored, or one monitor alone, as Win+P does. Its popup also has each monitor's brightness and contrast and its display settings (resolution, refresh rate, HDR, orientation and main display), and with three or more monitors a switch to turn each one on or off. A right click swaps between two layouts, Extended and the main display alone until you pick others in Prefs. Displays is its own addon, made in [yasb-addons-displays](https://github.com/avodahrwx/yasb-addons-displays).
 
 ## More for YASB
 
 - [YASB](https://github.com/amnweb/yasb): the status bar for Windows that these addons run on.
 - [yasb-addons](https://github.com/amnweb/yasb-addons): the official collection of YASB addons.
 - [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
-- [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness and contrast.
+- [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness, contrast, resolution, refresh rate, HDR, orientation and main display.
 - [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
 
 ## Related

@@ -1,6 +1,6 @@
 # Displays: display settings, drawn layout icons and collapsible sections
 
-Date: 2026-12-05. Status: built; Keep or Revert redesigned after the first live check (YASB restarts on a screen change). Addon `avodahrwx.displays`, repository `avodahrwx/yasb-addons-displays`;
+Date: 2026-12-05. Status: built; Keep or Revert redesigned after the first live check (YASB restarts on a screen change), and Make main display was also redesigned after the live checks. Addon `avodahrwx.displays`, repository `avodahrwx/yasb-addons-displays`;
 Catelier carries the synced copy as before. Builds on [the first Displays spec](2026-12-05-displays-design.md).
 
 ## Why
@@ -40,8 +40,9 @@ Measured on this PC (two DisplayPort monitors, Windows 11 build 26300), read-onl
 
 `displays.ps1` keeps one run per command (about 1 s each). Every command prints the new state as `list` does, or
 `{"error": "..."}` with exit code 1. `check` validates a command without applying it: `check mode ID WxH@RATE` and so
-on. For `mode`, `rotate` and `main` it asks Windows with `CDS_TEST`; for `hdr`, `keep` and `revert` it checks the id,
-the monitor's support and the saved settings.
+on. For `mode` and `rotate` it asks Windows with `CDS_TEST`. `check main` validates the whole moved layout with
+SetDisplayConfig `SDC_VALIDATE`. `check keep` uses `CDS_TEST` on the current mode. `check revert` validates the recorded
+revert command. `check hdr` checks the id and the monitor's support.
 
 ### `list`, extended
 
@@ -75,7 +76,7 @@ Each active monitor gains:
 | `revert ID` | Applies the mode the monitor had before the pending change, unsaved, and ends the pending change | Unchanged |
 | `watch TOKEN` | The safety timer (see Keep or Revert); not for users | |
 | `hdr ID on\|off` | `DisplayConfigSetDeviceInfo` with `SET_HDR_STATE` (16, Windows 11 24H2 and later), falling back to `SET_ADVANCED_COLOR_STATE` (10) | Yes, by Windows |
-| `main ID` | Makes the monitor the main display: it moves to 0,0 and the others shift by the same amount, applied together with `CDS_SET_PRIMARY` | Yes |
+| `main ID` | Makes the monitor the main display: it moves to 0,0 and the others shift by the same amount, in one SetDisplayConfig call (`SDC_USE_SUPPLIED_DISPLAY_CONFIG` with `SDC_APPLY` and `SDC_SAVE_TO_DATABASE`, no `SDC_ALLOW_CHANGES`). Afterwards the widget runs `yasbc reload`, a workaround for amnweb/yasb#1283, because YASB picks the main display's bar only at start | Yes |
 
 - `ID` is the monitor id from `list`; the monitor must be active.
 - `RATE` must be one of `modes`' rates for that resolution; anything else is an error naming it.
@@ -95,6 +96,8 @@ Under them, a section titled **Display settings** opens with a chevron and holds
 4. **Orientation**: Landscape (0), Portrait (90), Landscape (flipped) (180), Portrait (flipped) (270).
 5. **Make main display**: a button, only on a monitor that isn't the main display.
 
+Each card is updated in place by monitor id. Each drop-down's list is raised above the popup when it opens.
+
 Inactive monitors have no Display settings section. Every control is disabled while a helper run is a switch or a
 pending change waits (below).
 
@@ -113,25 +116,35 @@ resolution, refresh rate or orientation change ends the YASB that asked for it. 
 live in YASB: the pending change and its countdown belong to the helper.
 
 - HDR and Make main display apply and are saved at once; no question.
-- **The pending file.** `mode` and `rotate` first write `%LOCALAPPDATA%\YASB\avodahrwx.displays.pending.json`:
-  `{ token, id, label, deadline, revert }`, where `deadline` is Unix milliseconds 15 seconds ahead, `label` names the
-  change ("3840 × 2160 at 120 Hz", "Portrait"), and `revert` is the command that puts back what the monitor had, such
-  as `["mode", ID, "3840x2160@59"]`.
-- **The safety timer.** Still before applying, the helper starts `displays.ps1 watch TOKEN` as its own hidden process
-  (`Start-Process`), which outlives the helper and YASB. YASB stops only the helper it started, and may stop it as soon
-  as the screens change, so the file and the timer come first and the change last. If applying fails, the helper
-  deletes the file; the timer, finding no file with its token, exits.
-- `watch TOKEN` sleeps until the deadline, then, if the file still holds its token, runs its `revert` and deletes the
-  file. Otherwise it exits.
-- `keep ID` saves the change and deletes the file; `revert ID` runs the file's `revert` and deletes it. Either is
-  refused when no change for that monitor is pending. A second change while one is pending is refused.
-- `list` reports `pending: { id, label, deadline }`, or `null`. A file more than 30 seconds past its deadline (its timer
-  never ran, such as across a sign-out) is deleted without acting: by then Windows has its saved settings back.
+- **The pending file.** `mode` and `rotate` start the timer first, then write the complete file once, create-only, at
+  `%LOCALAPPDATA%\YASB\avodahrwx.displays.pending.json`:
+  `{ token, id, label, deadline, revert, watcherPid, watcherStart }`, where `deadline` is Unix milliseconds 15 seconds
+  ahead, `label` names the change ("3840 × 2160 at 120 Hz", "Portrait"), `revert` is the command that puts back what the
+  monitor had, such as `["mode", ID, "3840x2160@59"]`, and `watcherPid` and `watcherStart` identify the timer's process.
+  If the timer has already exited, nothing is applied.
+- **The safety timer.** The helper starts `displays.ps1 watch TOKEN` as its own hidden process (`Start-Process`), which
+  outlives the helper and YASB. YASB stops only the helper it started, and may stop it as soon as the screens change, so
+  the timer and the file come first and the change last. The timer waits up to 10 s for a file with its token, then
+  exits. If applying fails, the helper deletes the file.
+- **When the change is due:** at the deadline, or 15 s after the timer first reads its file, whichever comes first.
+  Then `watch` runs the file's `revert`, and the file is deleted.
+- **Ending a change:** Keep, Revert and the timer each claim the file exclusively, so exactly one of them ends the
+  change. `keep ID` saves the change; `revert ID` runs the file's `revert`. Either is refused when no change for that
+  monitor is pending. A second change while one is pending is refused.
+- `list` reports `pending: { id, label, deadline }`, or `null`.
+- **Stale files:** a stale file is put back, never just deleted. That happens 2 s past the deadline when the recorded
+  timer is dead, and 30 s past when no timer is recorded. A malformed file more than a minute old is moved aside to
+  `.bad`.
+- **The log:** `%LOCALAPPDATA%\YASB\avodahrwx.displays.log` records what the timer and the stale check put back, and any
+  errors; it keeps the last 50 lines.
 - **The popup.** The widget's countdown comes from `pending.deadline`. When the state has a pending change and no
-  Displays popup is open, the widget on the main display's bar opens its popup, so after YASB comes back the card shows
-  "Keep these display settings?", **Keep**, and **Revert (N)** with the seconds left. Keep runs `keep ID`, Revert runs
-  `revert ID`. The widget reads the state again each second while a change is pending, until the timer or a button
-  ends it.
+  Displays popup is open, the widget on the main display's bar opens its popup, once per change, by deadline, so after
+  YASB comes back the card shows "Keep these display settings?", **Keep**, and **Revert (N)** with the seconds left.
+  Keep runs `keep ID`, Revert runs `revert ID`. The widget reads the state again each second while a change is pending,
+  until the timer or a button ends it. Esc and the bar icon close the popup.
+- **Revert failures.** Revert in the widget never falls back to `restore`. The helper falls back itself, only when the
+  monitor is still connected and on. A Keep or Revert refused because the change already ended shows no error, and can
+  be retried after a locked-file error.
 - While a change is pending, the other display settings, the layout tiles and the right-click swap are disabled.
 - For the few seconds YASB takes to restart, the old popup may show frozen or no popup at all; the timer runs anyway.
 - A refused change was never applied: the popup's error line names it, `list` runs again, and nothing is pending.
@@ -155,12 +168,13 @@ icon color is the bar text color, or the warning color while `DisplaysState.erro
 
 `displays-logic.js` gains pure functions, each tested with made-up monitors in `.tests/displays-logic.test.js`:
 
-- `modeTable(monitor)`: resolutions with labels and the recommended mark.
+- `modeTable(display)`: resolutions with labels and the recommended mark.
 - `rateLabel(rate, rates)`: "59.94 Hz" or "60 Hz".
 - `rateFor(resolution, currentRate)`: the rate kept or chosen after a resolution change.
 - `orientations()`, `controlsFor(monitor)`: which controls show.
 - `pendingState(pending, now)`: seconds left, expired or none.
-- `iconShape(layout, error)`: which drawing the bar shows.
+- `iconShape(state, error)`: which drawing the bar shows.
+- `displayOf`, `refusalIsQuiet` and `parsePending`.
 
 `.tests/helper.test.js` checks `list`'s new fields on this PC, and runs `check` for `mode`, `rotate`, `hdr` and `main`
 on each active monitor. No test applies a change. `check.py` compiles the QML; Catelier's copy and sync tests keep
