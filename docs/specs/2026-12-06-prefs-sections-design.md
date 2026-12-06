@@ -16,7 +16,8 @@ In this piece:
 - Each heading in the Prefs popup becomes a section that opens and closes, as the monitor cards' Display settings
   section does in Displays.
 - Which sections are open is remembered across YASB restarts.
-- A closed section with unsaved changes says how many on its header.
+- A row whose value changed and waits for Apply is marked, and a section's header shows a badge with how many of
+  its rows changed.
 
 Not in this piece:
 
@@ -41,9 +42,15 @@ Two groups may share a title (an author repeats a heading). They stay separate g
 with a short height animation, focusable, opened with Enter, Space or a click. The caller binds `open` and changes it
 in `toggled()`.
 
-Both copies gain one property, `note` (string, default ""). When it isn't "", the header shows it after the title, in
-the header's `textColor`, and the title elides before the note does. Displays leaves it empty. The two files stay identical apart
-from their names and comments that name their addon.
+Both copies gain a badge at the right end of the header:
+
+- `badge` (int, default 0): the number shown. At 0 the badge is hidden and takes no room.
+- `badgeColor` and `badgeTextColor`: its fill and its text.
+
+The badge is a pill (radius half its height, at least as wide as it is high) holding the number in the header's font
+at a smaller size. The title elides before the badge does. While the badge shows, the header's accessible name is
+"TITLE, N changed" (`qsTr("%1, %2 changed")`). Displays leaves `badge` at 0. The two files stay identical apart from
+their names and comments that name their addon.
 
 ## The popup
 
@@ -56,8 +63,17 @@ The Repeater over `root.entries` becomes two:
 The row delegate moves unchanged into an inline `component EntryRow`, used by both, except that the heading `Text`
 inside it goes away: the section header replaces it. The "No settings to show" line stays.
 
-A closed section's `note` is "· N changed" (`qsTr("· %1 changed")`), where N is how many of its entries have a value in
-`root.pending`. An open section, or one with no pending changes, has note "".
+## Changed rows
+
+A row is changed while its entry's id is in `root.pending`, that is, it holds a value that Apply will save. Setting
+it back to the saved value takes it out of `pending`, so the mark goes with it.
+
+- A changed row's label uses `popupChangedColor` and `popupStrongFont` instead of `popupTextColor` and `popupFont`.
+  The weight is the cue that doesn't depend on colour.
+- A section's `badge` is the number of its changed rows, from `changedCount(entries, pending)` in `prefs-logic.js`,
+  shown open or closed. The untitled group has no header, so
+  only its rows are marked.
+- After Apply saves, or Discard drops the changes, `pending` empties and every mark and badge clears.
 
 ## Remembered state
 
@@ -80,27 +96,32 @@ The file holds only open and closed state. It is separate from the settings file
 
 ## Settings
 
-Three new options in `Settings`, with the same defaults as Displays:
+New options in `Settings`. The first three have the same defaults as Displays:
 
 - `chevronClosed`: the chevron of a closed section, default `""`.
 - `chevronOpen`: the chevron of an open section, default `""`.
 - `popupHoverColor`: the header's colour under the pointer or with focus, default `theme.colors.hover`.
+- `popupChangedColor`: a changed row's label, default `theme.colors.accent`.
+- `badgeColor`: the badge's fill, default `theme.colors.accent`.
+- `badgeTextColor`: the badge's number, default `theme.colors.textOnAccent`.
 
-The header uses `popupStrongFont` for the title, `popupSecondaryTextColor` for the title and note, and the bar's icon
+The header uses `popupStrongFont` for the title, `popupSecondaryTextColor` for the title, and the bar's icon
 font for the chevron.
 
 ## Tests
 
 - `prefs-logic.test.js`: `groupEntries` with no headings, with leading untitled entries, with consecutive headings, with
-  a repeated heading, and with an empty list. `parseOpenSections` with "", text that isn't JSON, an array, a valid
+  a repeated heading, and with an empty list. `changedCount(entries, pending)` with none, some and all of a group's
+  entries changed. `parseOpenSections` with "", text that isn't JSON, an array, a valid
   object, and an object with a non-boolean value.
 - `check.py` on the widget against YASB.
-- Live check by the user: open and close sections, see the note on a closed section with a pending change, reload YASB
-  and find the same sections open.
+- Live check by the user: open and close sections; change a value and see its row marked and its section's badge
+  count up; set it back and see both clear; Apply and see every mark clear; reload YASB and find the same sections
+  open.
 
 ## Docs
 
-- Prefs README: sections open and close, their state is kept in the state file named above, and a closed section shows
-  its unsaved changes.
-- Displays: `DisplaysSection.qml` gains `note`, with no visible change.
+- Prefs README: sections open and close, their state is kept in the state file named above, changed rows are marked
+  until Apply, and each header counts its changed rows.
+- Displays: `DisplaysSection.qml` gains the badge, with no visible change.
 - Catelier: copies synced with `tools/sync-prefs.ps1` and `tools/sync-displays.ps1`.
