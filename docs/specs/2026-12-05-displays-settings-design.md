@@ -1,6 +1,6 @@
 # Displays: display settings, drawn layout icons and collapsible sections
 
-Date: 2026-12-05. Status: designed, not built. Addon `avodahrwx.displays`, repository `avodahrwx/yasb-addons-displays`;
+Date: 2026-12-05. Status: built; Keep or Revert redesigned after the first live check (YASB restarts on a screen change). Addon `avodahrwx.displays`, repository `avodahrwx/yasb-addons-displays`;
 Catelier carries the synced copy as before. Builds on [the first Displays spec](2026-12-05-displays-design.md).
 
 ## Why
@@ -69,10 +69,11 @@ Each active monitor gains:
 
 | Command | Does | Saved |
 | --- | --- | --- |
-| `mode ID WxH@RATE` | Sets resolution and refresh rate with `ChangeDisplaySettingsExW` and no registry flag | No: pending until `keep` |
-| `rotate ID 0\|90\|180\|270` | Sets orientation the same way, swapping width and height for 90 and 270 | No: pending until `keep` |
-| `keep ID` | Saves the monitor's current settings (`CDS_UPDATEREGISTRY`) | Yes |
-| `revert ID` | Applies the monitor's saved settings again (`EnumDisplaySettingsW` with `ENUM_REGISTRY_SETTINGS`) | Yes, unchanged |
+| `mode ID WxH@RATE` | Starts the safety timer, then sets resolution and refresh rate with `ChangeDisplaySettingsExW` and no registry flag | No: pending until `keep` |
+| `rotate ID 0\|90\|180\|270` | The same, for orientation, swapping width and height for 90 and 270 | No: pending until `keep` |
+| `keep ID` | Saves the monitor's mode as it is now (`ChangeDisplaySettingsExW` with `CDS_UPDATEREGISTRY` and the exact current mode), ends the pending change | Yes |
+| `revert ID` | Applies the mode the monitor had before the pending change, unsaved, and ends the pending change | Unchanged |
+| `watch TOKEN` | The safety timer (see Keep or Revert); not for users | |
 | `hdr ID on\|off` | `DisplayConfigSetDeviceInfo` with `SET_HDR_STATE` (16, Windows 11 24H2 and later), falling back to `SET_ADVANCED_COLOR_STATE` (10) | Yes, by Windows |
 | `main ID` | Makes the monitor the main display: it moves to 0,0 and the others shift by the same amount, applied together with `CDS_SET_PRIMARY` | Yes |
 
@@ -107,18 +108,33 @@ Open or closed is kept in `DisplaysState` by monitor id for as long as YASB runs
 
 ## Keep or Revert
 
+YASB restarts itself whenever the screens change (its log: "Reloading Application because of screen update"), so a
+resolution, refresh rate or orientation change ends the YASB that asked for it. Nothing that must outlive the change can
+live in YASB: the pending change and its countdown belong to the helper.
+
 - HDR and Make main display apply and are saved at once; no question.
-- A resolution, refresh rate or orientation change applies as pending. `DisplaysState` records
-  `pending: { id, label, deadline }`, where `label` names the change ("3840 × 2160 at 120 Hz", "Portrait").
-- The pending monitor's card shows a strip in place of its section: "Keep these display settings?", **Keep**, and
-  **Revert (15)** counting down each second. Keep runs `keep ID`; Revert, Esc in the popup, or reaching 0 runs
-  `revert ID`. Either clears `pending`.
-- While a change is pending, the other cards' controls, the layout tiles and the right-click swap are disabled.
-- The countdown runs in `DisplaysState`, so it keeps going when the popup closes or a bar is rebuilt. When `pending`
-  is set and no popup is open, the Displays widget on the main display's bar opens its popup.
-- If YASB quits while a change is pending, nothing was saved; Windows uses the saved settings at the next sign-in or
-  restart.
-- A refused change was never applied: the card's error line names it, `list` runs again, and nothing is pending.
+- **The pending file.** `mode` and `rotate` first write `%LOCALAPPDATA%\YASB\avodahrwx.displays.pending.json`:
+  `{ token, id, label, deadline, revert }`, where `deadline` is Unix milliseconds 15 seconds ahead, `label` names the
+  change ("3840 × 2160 at 120 Hz", "Portrait"), and `revert` is the command that puts back what the monitor had, such
+  as `["mode", ID, "3840x2160@59"]`.
+- **The safety timer.** Still before applying, the helper starts `displays.ps1 watch TOKEN` as its own hidden process
+  (`Start-Process`), which outlives the helper and YASB. YASB stops only the helper it started, and may stop it as soon
+  as the screens change, so the file and the timer come first and the change last. If applying fails, the helper
+  deletes the file; the timer, finding no file with its token, exits.
+- `watch TOKEN` sleeps until the deadline, then, if the file still holds its token, runs its `revert` and deletes the
+  file. Otherwise it exits.
+- `keep ID` saves the change and deletes the file; `revert ID` runs the file's `revert` and deletes it. Either is
+  refused when no change for that monitor is pending. A second change while one is pending is refused.
+- `list` reports `pending: { id, label, deadline }`, or `null`. A file more than 30 seconds past its deadline (its timer
+  never ran, such as across a sign-out) is deleted without acting: by then Windows has its saved settings back.
+- **The popup.** The widget's countdown comes from `pending.deadline`. When the state has a pending change and no
+  Displays popup is open, the widget on the main display's bar opens its popup, so after YASB comes back the card shows
+  "Keep these display settings?", **Keep**, and **Revert (N)** with the seconds left. Keep runs `keep ID`, Revert runs
+  `revert ID`. The widget reads the state again each second while a change is pending, until the timer or a button
+  ends it.
+- While a change is pending, the other display settings, the layout tiles and the right-click swap are disabled.
+- For the few seconds YASB takes to restart, the old popup may show frozen or no popup at all; the timer runs anyway.
+- A refused change was never applied: the popup's error line names it, `list` runs again, and nothing is pending.
 
 ## Drawn layout icons
 
