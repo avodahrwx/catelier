@@ -161,8 +161,14 @@ Item {
     // A change waiting for Keep opens the popup on the main display's bar, so Keep and Revert are in front of the user,
     // even when the change closed the popup or rebuilt the bar
     function showPending() {
-        if (DisplaysState.pending === null || !onMainScreen || DisplaysState.openPopups > 0
-                || !root.Window.window?.visible)
+        const pending = DisplaysState.pending
+        if (pending === null || pending.deadline === DisplaysState.shownDeadline || !onMainScreen)
+            return
+        // Once per change, even when a popup is already showing it, so closing the popup (Esc, the bar icon) holds
+        // while the same change is read each second
+        DisplaysState.shownDeadline = pending.deadline
+        DisplaysState.error = ""
+        if (DisplaysState.openPopups > 0 || !root.Window.window?.visible)
             return
         placePopup()
         popup.open()

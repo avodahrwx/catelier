@@ -5,19 +5,18 @@ import Yasb
 import "displays-logic.js" as Logic
 
 // The display state every Displays widget shows, and the one helper run that reads and changes it. A singleton, so
-// the widgets on every bar share one state, one helper, and one pending change with its countdown, which outlast a
-// popup closing or a bar being rebuilt
+// the widgets on every bar share one state and one helper, which outlast a popup closing or a bar being rebuilt. A
+// change waiting for Keep, and the timer that puts it back, belong to the helper; this singleton shows them
 QtObject {
     id: displays
 
-    // The last state the helper read: { layout, monitors }, or null before the first one
+    // The last state the helper read: { layout, monitors, pending }, or null before the first one
     property var state: null
     // A short line for the popup after a run failed, "" after one that worked
     property string error: ""
     readonly property bool busy: runner.running
-    // The running (or last) job: its helper arguments, the popup's line if it fails, for a resolution, refresh
-    // rate or rotation change the words that name it while it waits for Keep, and the arguments that put it back
-    property var job: ({ args: [], fail: "", pendingLabel: "", revertArgs: [] })
+    // The running (or last) job: its helper arguments, and the popup's line if it fails
+    property var job: ({ args: [], fail: "" })
     // The jobs that run, in order, once the helper is free. Always reassigned, never changed in place, so bindings
     // that read it re-evaluate
     property var queue: []
@@ -27,8 +26,14 @@ QtObject {
     // exempt and always queue
     readonly property bool canChange: pending === null && !switchRunning
         && !queue.some(queued => queued.args[0] !== "list")
-    // A change waiting for Keep: { id, label, deadline, revertArgs }, or null
-    property var pending: null
+    // The change waiting for Keep, as the helper reports it: { id, label, deadline }, or null. The helper keeps it in a
+    // file with its own timer, so it outlives YASB restarting on the screen change
+    readonly property var pending: state !== null && state.pending !== undefined ? state.pending : null
+    // The deadline of the pending change Keep or Revert was last pressed for, so a second press does nothing
+    property double answered: 0
+    // The deadline of the pending change the popup was last opened for, so reading the same change again never
+    // reopens a popup the user closed
+    property double shownDeadline: 0
     // How many Displays popups are open, across every bar, so a change shows Keep and Revert in one popup only
     property int openPopups: 0
     // The time, kept current each second while a change is pending, for the countdown
@@ -43,22 +48,8 @@ QtObject {
     readonly property string script: decodeURIComponent(String(Qt.resolvedUrl("displays.ps1"))
         .replace(/^file:\/\/\//, "")).replace(/\//g, "\\")
 
-    function makeJob(args: var, fail: string, pendingLabel: string, revertArgs: var): var {
-        return { args: args, fail: fail, pendingLabel: pendingLabel, revertArgs: revertArgs }
-    }
-
-    // A job that puts a change back (a revert or a put-back), so its own failure falls back to Windows' saved
-    // configuration
-    function makePutBack(args: var, fail: string): var {
-        const putBack = makeJob(args, fail, "", [])
-        putBack.putBack = true
-        return putBack
-    }
-
-    // What the monitor shows now, or null if it is off or unknown
-    function displayOf(id: string): var {
-        const found = Logic.monitorsOf(state).filter(monitor => monitor.id === id)
-        return found.length > 0 ? found[0].display : null
+    function makeJob(args: var, fail: string): var {
+        return { args: args, fail: fail }
     }
 
     function start(started: var) {
@@ -78,45 +69,38 @@ QtObject {
     }
 
     // Reads the state again, once the helper is free. Every job prints the state, so a read behind another job
-    // would be redundant
-    function refresh() {
+    // would be redundant. keepError leaves the popup's error line as it is, for the reads while a change waits for
+    // Keep, so a failed Keep or Revert's message stays until the user acts again
+    function refresh(keepError: bool) {
+        const read = makeJob(["list"], "")
+        read.keepError = keepError === true
         if (runner.running) {
             if (queue.length === 0)
-                queue = [makeJob(["list"], "", "", [])]
+                queue = [read]
             return
         }
-        start(makeJob(["list"], "", "", []))
+        start(read)
     }
 
     // Switches to a layout: extend, clone, only:ID, only:main or custom:ID,ID,...
     function apply(layout: string) {
         if (layout === "" || !canChange)
             return
-        run(makeJob(["set", layout], Logic.switchError(state, layout), "", []))
+        run(makeJob(["set", layout], Logic.switchError(state, layout)))
     }
 
-    // Resolution and refresh rate, until Keep; label names it, such as "2560 × 1440 at 144 Hz". Revert goes back to
-    // the mode the monitor shows now
+    // Resolution and refresh rate, until Keep; label names it, such as "2560 × 1440 at 144 Hz". The helper remembers
+    // the mode to put back
     function setMode(id: string, width: int, height: int, rate: int, label: string) {
-        if (!canChange)
-            return
-        const display = displayOf(id)
-        if (!display)
-            return
-        run(makeJob(["mode", id, width + "x" + height + "@" + rate], Logic.settingError(label), label,
-            ["mode", id, display.width + "x" + display.height + "@" + display.rate]))
+        if (canChange)
+            run(makeJob(["mode", id, width + "x" + height + "@" + rate, label], Logic.settingError(label)))
     }
 
-    // Orientation in degrees, until Keep; label names it, such as "Portrait". Revert goes back to the rotation the
-    // monitor has now
+    // Orientation in degrees, until Keep; label names it, such as "Portrait". The helper remembers the rotation to
+    // put back
     function setRotation(id: string, degrees: int, label: string) {
-        if (!canChange)
-            return
-        const display = displayOf(id)
-        if (!display)
-            return
-        run(makeJob(["rotate", id, String(degrees)], Logic.settingError(label), label,
-            ["rotate", id, String(display.rotation)]))
+        if (canChange)
+            run(makeJob(["rotate", id, String(degrees), label], Logic.settingError(label)))
     }
 
     // name is the monitor's name, for the error line
@@ -124,31 +108,28 @@ QtObject {
         if (canChange)
             run(makeJob(["hdr", id, on ? "on" : "off"],
                 on ? qsTr("Windows couldn't turn HDR on for %1").arg(name)
-                   : qsTr("Windows couldn't turn HDR off for %1").arg(name), "", []))
+                   : qsTr("Windows couldn't turn HDR off for %1").arg(name)))
     }
 
     function makeMain(id: string, name: string) {
         if (canChange)
-            run(makeJob(["main", id], qsTr("Windows couldn't make %1 the main display").arg(name), "", []))
+            run(makeJob(["main", id], qsTr("Windows couldn't make %1 the main display").arg(name)))
     }
 
     // Saves the pending change
     function keep() {
-        if (pending === null)
+        if (pending === null || answered === pending.deadline)
             return
-        const id = pending.id
-        pending = null
-        run(makeJob(["keep", id], qsTr("Windows couldn't save the display settings"), "", []))
+        answered = pending.deadline
+        run(makeJob(["keep", pending.id], qsTr("Windows couldn't save the display settings")))
     }
 
-    // Puts the monitor back to what it had before the pending change. The helper's mode and rotate apply without
-    // saving, so nothing new is saved
+    // Puts the monitor back to what it had before the pending change
     function revert() {
-        if (pending === null)
+        if (pending === null || answered === pending.deadline)
             return
-        const back = pending.revertArgs
-        pending = null
-        run(makePutBack(back, qsTr("Windows couldn't put back the saved display settings")))
+        answered = pending.deadline
+        run(makeJob(["revert", pending.id], qsTr("Windows couldn't put back the display settings")))
     }
 
     function setSectionOpen(id: string, open: bool) {
@@ -166,41 +147,27 @@ QtObject {
         start(first)
     }
 
-    // After a put-back failed: return to the configuration Windows has saved, then read what's really on. A failing
-    // restore only reads
-    function fallBack(failed: var) {
-        const jobs = []
-        if (failed.args[0] !== "restore")
-            jobs.push(makeJob(["restore"], qsTr("Windows couldn't put back the saved display settings"), "", []))
-        jobs.push(makeJob(["list"], "", "", []))
-        jobs.forEach(recovery => recovery.keepError = true)
-        queue = queue.concat(jobs)
-    }
-
-    // After a change failed or its output couldn't be read: a timeout doesn't prove Windows didn't apply a mode or
-    // rotation, so queue its revertArgs (the helper applies them without saving; restoring the current mode is
-    // harmless if nothing changed), then a read so the popup shows what's really on
+    // After a change failed or its output couldn't be read: a read, so the popup shows what's really on. The helper
+    // deletes its pending file when applying fails, and its timer puts back a change that was applied
     function recover(failed: var) {
-        const jobs = []
-        if (failed.revertArgs.length > 0)
-            jobs.push(makePutBack(failed.revertArgs, qsTr("Windows couldn't put back the display settings")))
-        jobs.push(makeJob(["list"], "", "", []))
-        // These jobs keep the failed change's error line showing; only a later job of the user's clears it
+        const jobs = [makeJob(["list"], "")]
+        // This job keeps the failed change's error line showing; only a later job of the user's clears it
         jobs.forEach(recovery => recovery.keepError = true)
         queue = queue.concat(jobs)
     }
 
-    // The job's helper run failed or printed nothing readable
-    function failed(done: var) {
+    // The job's helper run failed or printed nothing readable; stderr is the helper's error output
+    function failed(done: var, stderr: string) {
         if (done.args.length === 0 || done.args[0] === "list") {
             error = qsTr("Couldn't read the displays")
             return
         }
-        error = done.fail
-        if (done.putBack === true || done.args[0] === "restore")
-            fallBack(done)
-        else
-            recover(done)
+        const answer = done.args[0] === "keep" || done.args[0] === "revert"
+        if (answer)
+            answered = 0
+        // A refused Keep or Revert on a change that already ended has nothing to report
+        error = answer && Logic.refusalIsQuiet(stderr) ? "" : Logic.errorText(stderr, done.fail)
+        recover(done)
     }
 
     property Process helper: Process {
@@ -218,27 +185,23 @@ QtObject {
                     displays.error = ""
                 // An HDR mode set can finish after the helper returns, so read once more
                 if (done.args.length > 0 && done.args[0] === "hdr")
-                    displays.queue = [displays.makeJob(["list"], "", "", [])].concat(displays.queue)
-                if (done.pendingLabel !== "") {
-                    displays.now = Date.now()
-                    displays.pending = { id: done.args[1], label: done.pendingLabel,
-                        deadline: Date.now() + Logic.KEEP_SECONDS * 1000, revertArgs: done.revertArgs }
-                }
+                    displays.queue = [displays.makeJob(["list"], "")].concat(displays.queue)
             } else {
                 console.warn("Displays: " + parsed.error)
-                displays.failed(done)
+                displays.failed(done, runner.errorOutput)
             }
             displays.next()
         }
         onFailed: reason => {
             const done = displays.job
             console.warn("Displays: " + Logic.errorText(runner.errorOutput, reason))
-            displays.failed(done)
+            displays.failed(done, runner.errorOutput)
             displays.next()
         }
     }
 
-    // Counts down a pending change each second, and puts it back when time runs out
+    // While a change waits for Keep: keep the countdown current and read the state each second, so the strip goes when
+    // the helper's timer, Keep or Revert ends the change
     property Timer ticker: Timer {
         interval: 1000
         repeat: true
@@ -246,8 +209,7 @@ QtObject {
         running: displays.pending !== null
         onTriggered: {
             displays.now = Date.now()
-            if (displays.countdown.expired)
-                displays.revert()
+            displays.refresh(true)
         }
     }
 
