@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="230" viewBox="-10 -10 1020 230" role="img" aria-label="Addons on the bar offer prefsItems; the Prefs panel shows them; Apply writes the settings file; each addon reads its section again through reloadSettings or userSettings, and the bar updates"><style>text{fill:#cdd6f4;font-family:"Segoe UI",Inter,Helvetica,Arial,sans-serif}.m,.m text{font-family:Consolas,"Cascadia Mono","JetBrains Mono",monospace}</style><rect x="-10" y="-10" width="1020" height="230" rx="16" fill="#181825"/>
+<defs><marker id="ahM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#cba6f7"/></marker><marker id="ahB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#89b4fa"/></marker><marker id="ahP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#fab387"/></marker><marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#a6e3a1"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#a6adc8"/></marker></defs>
+<g font-size="13">
+<rect x="16" y="30" width="210" height="96" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#cba6f7"/>
+<text x="32" y="58" font-weight="700" style="fill:#cba6f7">Addons on the bar</text>
+<text x="32" y="82">offer <tspan class="m" font-size="12">prefsItems</tspan>:</text>
+<text x="32" y="102">Purrlescence, Displays…</text>
+<rect x="268" y="30" width="210" height="96" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#fab387"/>
+<text x="284" y="58" font-weight="700" style="fill:#fab387">Prefs panel</text>
+<text x="284" y="82">CatelierPrefs on the bar;</text>
+<text x="284" y="102">sections per heading</text>
+<rect x="520" y="30" width="210" height="96" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#a6e3a1"/>
+<text x="536" y="58" font-weight="700" style="fill:#a6e3a1">Settings file</text>
+<text x="536" y="82" class="m" font-size="12">avodahrwx.catelier.json</text>
+<text x="536" y="102">in settings\, a section per addon</text>
+<rect x="772" y="30" width="212" height="96" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#cba6f7"/>
+<text x="788" y="58" font-weight="700" style="fill:#cba6f7">Addons read again</text>
+<text x="788" y="82" class="m" font-size="12">reloadSettings()</text>
+<text x="788" y="102">or <tspan class="m" font-size="12">userSettings</tspan>; no restart</text>
+</g>
+<line x1="226" y1="78" x2="264" y2="78" stroke-width="2" marker-end="url(#ahS)" style="stroke:#a6adc8"/>
+<line x1="478" y1="78" x2="516" y2="78" stroke-width="2" marker-end="url(#ahS)" style="stroke:#a6adc8"/>
+<text x="497" y="70" font-size="11" text-anchor="middle" style="fill:#a6adc8">Apply</text>
+<line x1="730" y1="78" x2="768" y2="78" stroke-width="2" marker-end="url(#ahS)" style="stroke:#a6adc8"/>
+<polyline points="878,126 878,172 121,172 121,130" fill="none" stroke-width="2" marker-end="url(#ahS)" style="stroke:#a6adc8"/>
+<text x="500" y="194" font-size="12" text-anchor="middle" style="fill:#a6adc8">the bar shows the new values, and the panel offers them next time</text>
+</svg>

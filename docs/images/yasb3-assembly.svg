@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="-10 -10 1180 700" role="img" aria-label="config.yaml names a theme, a layout and widgets; YASB looks each name up as a folder of QML files; the theme builds one Theme object, the layout draws the bar's pills, the widgets fill the pills, and services feed the widgets data"><style>text{fill:#cdd6f4;font-family:"Segoe UI",Inter,Helvetica,Arial,sans-serif}.m,.m text{font-family:Consolas,"Cascadia Mono","JetBrains Mono",monospace}</style><rect x="-10" y="-10" width="1180" height="700" rx="16" fill="#181825"/>
+<defs>
+<marker id="ahM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#cba6f7"/></marker><marker id="ahB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#89b4fa"/></marker><marker id="ahP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#fab387"/></marker><marker id="ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#a6e3a1"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#a6adc8"/></marker>
+</defs>
+<!-- config.yaml -->
+<rect x="16" y="24" width="320" height="636" rx="12" style="fill:#1e1e2e;stroke:#45475a"/>
+<rect x="16" y="24" width="320" height="36" rx="12" style="fill:#11111b"/>
+<text x="32" y="48" font-weight="700" font-size="14">config.yaml</text>
+<text x="320" y="48" font-size="12" text-anchor="end" style="fill:#a6adc8;fill:#a6adc8">names only</text>
+<g class="m" font-size="12.5">
+<text x="32" y="86"><tspan style="fill:#cba6f7">theme</tspan>: catelier</text>
+<text x="32" y="110">bars:</text>
+<text x="47" y="134">primary-bar:</text>
+<text x="62" y="158"><tspan style="fill:#89b4fa">layout</tspan>: avodahrwx.taboret</text>
+<text x="62" y="182">screens: [primary]</text>
+<text x="62" y="206">edge: top</text>
+<text x="62" y="230"><tspan style="fill:#fab387">widgets</tspan>:</text>
+<text x="77" y="254">launcher: [Launchpad]</text>
+<text x="77" y="278">wm: [avodahrwx.komorebi]</text>
+<text x="77" y="302">window: [ActiveWindow]</text>
+<text x="77" y="326">time: [Clock, ClockDate]</text>
+<text x="77" y="350">metrics: [… avodahrwx.drives]</text>
+<text x="77" y="374">controls: [… avodahrwx.displays]</text>
+<text x="77" y="398">end: [CatelierPrefs]</text>
+<text x="47" y="430">secondary-bar:</text>
+<text x="62" y="454">screens: ["*"]</text>
+<text x="62" y="478">widgets: …a slimmer set</text>
+</g>
+<text x="32" y="530" font-size="13" style="fill:#a6adc8">No widget options and no colours here.</text>
+<text x="32" y="550" font-size="13" style="fill:#a6adc8">Slot names (launcher, wm, time…) come</text>
+<text x="32" y="570" font-size="13" style="fill:#a6adc8">from the layout; widget names are looked</text>
+<text x="32" y="590" font-size="13" style="fill:#a6adc8">up as folders, then as YASB's own widgets.</text>
+
+<!-- arrows from config -->
+<line x1="156" y1="82" x2="388" y2="82" stroke-width="2" marker-end="url(#ahM)" style="stroke:#cba6f7"/>
+<line x1="276" y1="154" x2="388" y2="222" stroke-width="2" marker-end="url(#ahB)" style="stroke:#89b4fa"/>
+<polyline points="320,250 352,250 352,394 320,394" fill="none" stroke-width="2" style="stroke:#fab387"/>
+<line x1="352" y1="322" x2="388" y2="322" stroke-width="2" marker-end="url(#ahP)" style="stroke:#fab387"/>
+
+<!-- theme lookup -->
+<rect x="392" y="24" width="380" height="130" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#cba6f7"/>
+<text x="408" y="48" font-weight="700" font-size="14" style="fill:#cba6f7">theme → themes\</text>
+<text x="408" y="76" font-weight="600" font-size="13">catelier</text>
+<text x="408" y="94" class="m" font-size="12">themes\catelier.qml</text>
+<text x="756" y="76" font-size="12" text-anchor="end" style="fill:#a6adc8">your file</text>
+<text x="408" y="120" font-weight="600" font-size="13">imports avodahrwx.purrlescence</text>
+<text x="408" y="138" class="m" font-size="12">themes\avodahrwx.purrlescence\</text>
+<text x="756" y="120" font-size="12" text-anchor="end" style="fill:#a6adc8">theme addon</text>
+
+<!-- layout lookup -->
+<rect x="392" y="174" width="380" height="90" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#89b4fa"/>
+<text x="408" y="198" font-weight="700" font-size="14" style="fill:#89b4fa">layout → layouts\</text>
+<text x="408" y="224" font-weight="600" font-size="13">avodahrwx.taboret</text>
+<text x="408" y="244" class="m" font-size="12">layouts\avodahrwx.taboret\Taboret.qml</text>
+<text x="756" y="224" font-size="12" text-anchor="end" style="fill:#a6adc8">layout addon</text>
+
+<!-- widget lookup -->
+<rect x="392" y="284" width="380" height="270" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#fab387"/>
+<text x="408" y="308" font-weight="700" font-size="14" style="fill:#fab387">widget name → widgets\NAME\, else YASB's own</text>
+<text x="408" y="338" font-weight="600" font-size="13">Clock</text>
+<text x="408" y="356" class="m" font-size="12">widgets\Clock\Clock.qml</text>
+<text x="756" y="338" font-size="12" text-anchor="end" style="fill:#a6adc8">copy of a built-in</text>
+<text x="408" y="388" font-weight="600" font-size="13">avodahrwx.komorebi</text>
+<text x="408" y="406" class="m" font-size="12">widgets\avodahrwx.komorebi\Komorebi.qml</text>
+<text x="756" y="388" font-size="12" text-anchor="end" style="fill:#a6adc8">widget addon</text>
+<text x="408" y="438" font-weight="600" font-size="13">CatelierPrefs</text>
+<text x="408" y="456" class="m" font-size="12">widgets\CatelierPrefs\CatelierPrefs.qml</text>
+<text x="756" y="438" font-size="12" text-anchor="end" style="fill:#a6adc8">your own widget</text>
+<text x="408" y="488" font-weight="600" font-size="13">Weather (no folder)</text>
+<text x="408" y="506" class="m" font-size="12">YASB install: core\qml\Yasb\Widgets</text>
+<text x="756" y="488" font-size="12" text-anchor="end" style="fill:#a6adc8">built-in as shipped</text>
+<text x="408" y="536" font-size="12" style="fill:#a6adc8">one widget folder = one widget, put in a slot by name</text>
+
+<!-- Theme object -->
+<line x1="772" y1="90" x2="808" y2="90" stroke-width="2" marker-end="url(#ahM)" style="stroke:#cba6f7"/>
+<rect x="812" y="24" width="332" height="250" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#cba6f7"/>
+<text x="828" y="48" font-weight="700" font-size="14" style="fill:#cba6f7">One Theme object per bar</text>
+<text x="828" y="78" font-size="13"><tspan font-weight="600">colors</tspan>  text levels, backgrounds, accent</text>
+<text x="828" y="102" font-size="13"><tspan font-weight="600">bar</tspan>  background, border, fonts</text>
+<text x="828" y="126" font-size="13"><tspan font-weight="600">popup</tspan>  background, corners, timing</text>
+<text x="828" y="150" font-size="13"><tspan font-weight="600">menu</tspan>  right-click menus</text>
+<line x1="828" y1="166" x2="1128" y2="166" style="stroke:#45475a"/>
+<text x="828" y="190" font-size="13"><tspan font-weight="600">purrlescence</tspan>  radius, pillGap,</text>
+<text x="828" y="208" font-size="13">barBorderWidth, rowSpacing…</text>
+<text x="828" y="236" font-size="12" style="fill:#a6adc8">Catelier's extras, read as theme["purrlescence"]</text>
+<text x="828" y="254" font-size="12" style="fill:#a6adc8">by Taboret and Catelier's widgets</text>
+
+<!-- settings file -->
+<rect x="812" y="300" width="332" height="104" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#a6e3a1"/>
+<text x="828" y="324" font-weight="700" font-size="14" style="fill:#a6e3a1">Your settings file</text>
+<text x="828" y="348" class="m" font-size="12">%LOCALAPPDATA%\YASB\settings\</text>
+<text x="828" y="366" class="m" font-size="12">avodahrwx.catelier.json</text>
+<text x="828" y="390" font-size="12" style="fill:#a6adc8">one section per addon; Prefs writes it</text>
+<line x1="978" y1="300" x2="978" y2="278" stroke-width="2" marker-end="url(#ahG)" style="stroke:#a6e3a1"/>
+<text x="988" y="292" font-size="12" style="fill:#a6adc8">read by Purrlescence</text>
+
+<!-- services -->
+<rect x="812" y="424" width="332" height="130" rx="12" stroke-width="1.5" style="fill:#1e1e2e;stroke:#a6e3a1"/>
+<text x="828" y="448" font-weight="700" font-size="14" style="fill:#a6e3a1">Services (import Yasb)</text>
+<text x="828" y="474" font-size="13">Python underneath: CPU, memory,</text>
+<text x="828" y="494" font-size="13">network, media, komorebi…</text>
+<text x="828" y="514" font-size="13">FileStore, Process, Environment</text>
+<text x="828" y="540" font-size="12" style="fill:#a6adc8">widgets read these; themes never do</text>
+<line x1="812" y1="488" x2="776" y2="488" stroke-width="2" marker-end="url(#ahG)" style="stroke:#a6e3a1"/>
+
+<!-- the built bar -->
+<rect x="392" y="590" width="752" height="64" rx="16" stroke-width="2" style="fill:#11111b;stroke:#89b4fa"/>
+<g font-size="11" text-anchor="middle"><rect x="400.0" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="434.1" y="626">launcher</text><rect x="474.2" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="508.3" y="626">wm</text><rect x="548.4" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="582.5" y="626">window</text><rect x="622.6" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="656.7" y="626">time</text><rect x="696.8" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="730.9" y="626">media</text><rect x="771.0" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="805.1" y="626">metrics</text><rect x="845.2" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="879.3" y="626">controls</text><rect x="919.4" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="953.5" y="626">status</text><rect x="993.6" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="1027.7" y="626">power</text><rect x="1067.8" y="602" width="68.2" height="40" rx="12" fill="#181825" stroke="#45475a"/><text x="1101.9" y="626">end</text></g>
+<line x1="582" y1="554" x2="582" y2="586" stroke-width="2" marker-end="url(#ahP)" style="stroke:#fab387"/>
+<text x="592" y="576" font-size="12" style="fill:#a6adc8">widgets fill the slots</text>
+<polyline points="392,244 372,244 372,622 388,622" fill="none" stroke-width="2" marker-end="url(#ahB)" style="stroke:#89b4fa"/>
+<polyline points="1144,150 1152,150 1152,566 1110,566 1110,586" fill="none" stroke-width="2" marker-end="url(#ahM)" style="stroke:#cba6f7"/>
+<text x="1100" y="580" font-size="12" text-anchor="end" style="fill:#a6adc8">colours and fonts reach everything</text>
+</svg>

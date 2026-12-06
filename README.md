@@ -8,6 +8,8 @@ It comes in all four flavors (Latte, Frappé, Macchiato and Mocha) with your cho
 
 For YASB 2, use the [yasb2 branch](https://github.com/avodahrwx/catelier/tree/yasb2). YASB 3 can't read YASB 2 configs.
 
+To see how the pieces fit together (config.yaml, the theme, the layout, widget addons and copies of YASB's own widgets, and where each file lives), read [How Catelier fits together](docs/how-it-fits-together.md). It's also the place to start if you're coming from YASB 2.
+
 ![A desktop with Catelier's bar along the top, a code editor and a terminal tiled below it, and the media popup open](images/desktop.png)
 
 The name is Catppuccin plus *atelier*, French for an artist's studio. The parts are named for the studio too: the Taboret layout is the stand that holds the tools, and the Purrlescence theme is the finish. This is not an official Catppuccin port.
@@ -122,7 +124,7 @@ A widget that opens a popup or menu when you click it shows a soft highlight whi
 
 ### Changing a widget's options
 
-The copies of YASB's widgets that Catelier styles are in `widgets\<Name>\<Name>.qml`; change any option there. For any other YASB widget, `yasbc addons install <Name>` gives you a copy to change.
+The copies of YASB's widgets that Catelier styles are in `widgets\<Name>\<Name>.qml`; change any option there. For any other YASB widget, `yasbc addons install <Name>` gives you a copy to change. [How Catelier fits together](docs/how-it-fits-together.md#where-a-change-goes) has a table of where each kind of change goes.
 
 An addon widget's options are in its own file, which an update replaces. To keep yours, make a widget of your own that wraps it, the way `widgets\CatelierControls` wraps amnweb's Control Center. For the drives widget, save this as `widgets\MyDrives\MyDrives.qml` and put `MyDrives` in config.yaml in its place:
 
