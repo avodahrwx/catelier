@@ -23,6 +23,8 @@ Item {
         property string swap
         property string brightness
         property string contrast
+        property string chevronClosed
+        property string chevronOpen
     }
 
     // Every option a user may change, with its default. Colors and fonts come from the theme
@@ -34,19 +36,24 @@ Item {
         // Keys that open the popup, such as "alt+shift+d"; "" for none
         property string hotkey: ""
         property color textColor: theme.colors.text
+        // The bar icon's color while an error shows
+        property color warningColor: theme.colors.warning
         property font iconFont
         iconFont.family: theme.bar.iconFont.family
         iconFont.weight: theme.bar.iconFont.weight
         iconFont.variableAxes: theme.bar.iconFont.variableAxes
         property int iconSize: theme.bar.iconFont.pixelSize
+        // The bar's layout icons are drawn (LayoutIcon.qml) while these four are ""; set a glyph to use it instead
         readonly property Icons icons: Icons {
-            extend: "\uee4d"
-            clone: "\uebc6"
-            single: "\ue7f4"
-            unknown: "\ue7fb"
+            extend: ""
+            clone: ""
+            single: ""
+            unknown: ""
             swap: "\ue8ab"
             brightness: "\ue706"
             contrast: "\ue793"
+            chevronClosed: "\ue76c"
+            chevronOpen: "\ue70d"
         }
         property int popupWidth: 360
         property color popupColor: theme.popup.background
@@ -110,6 +117,8 @@ Item {
     readonly property string currentLayout: Logic.current(displayState)
     readonly property var swapPair: Logic.swapPair(displayState, userSettings.swapFirst, userSettings.swapSecond)
     readonly property var swap: Logic.swapTarget(displayState, userSettings.swapFirst, userSettings.swapSecond)
+    readonly property string glyph: Logic.iconFor(displayState, settings.icons, DisplaysState.error)
+    readonly property color iconColor: DisplaysState.error !== "" ? settings.warningColor : settings.textColor
 
     // Next to the widget on the bar's side away from the screen edge, kept on the screen
     function placePopup() {
@@ -137,16 +146,34 @@ Item {
     }
 
     function choose(layout: string) {
-        if (!DisplaysState.switchRunning && layout !== currentLayout)
+        if (DisplaysState.canChange && layout !== currentLayout)
             DisplaysState.apply(layout)
     }
 
     function swapLayouts() {
-        if (!DisplaysState.switchRunning)
+        if (DisplaysState.canChange)
             DisplaysState.apply(swap.layout)
     }
 
-    implicitWidth: icon.implicitWidth
+    // The main display sits at 0,0 in Windows' desktop, so this is the bar on the main display
+    readonly property bool onMainScreen: root.Screen.virtualX === 0 && root.Screen.virtualY === 0
+
+    // A change waiting for Keep opens the popup on the main display's bar, so Keep and Revert are in front of the user,
+    // even when the change closed the popup or rebuilt the bar
+    function showPending() {
+        if (DisplaysState.pending === null || !onMainScreen || popup.visible || !root.Window.window?.visible)
+            return
+        placePopup()
+        popup.open()
+    }
+
+    Connections {
+        target: DisplaysState
+        function onPendingChanged() { root.showPending() }
+    }
+
+    implicitWidth: glyph !== "" ? icon.implicitWidth : drawn.implicitWidth
+    // The icon font's line height either way, so the bar keeps its height whichever icon shows
     implicitHeight: icon.implicitHeight
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -157,6 +184,7 @@ Item {
 
     // The popup is a separate window, so hide it when the widget is destroyed
     Component.onDestruction: popup.hide()
+    Component.onCompleted: Qt.callLater(root.showPending)
 
     DisplayBrightness {
         id: screenLevels
@@ -175,6 +203,8 @@ Item {
         function onVisibleChanged() {
             if (!root.Window.window?.visible)
                 popup.hide()
+            else
+                Qt.callLater(root.showPending)
         }
         function onXChanged() { if (popup.visible) root.placePopup() }
         function onYChanged() { if (popup.visible) root.placePopup() }
@@ -189,13 +219,24 @@ Item {
         id: icon
 
         anchors.centerIn: parent
-        text: Logic.iconFor(root.displayState, root.settings.icons, DisplaysState.error)
+        visible: root.glyph !== ""
+        text: root.glyph
         textFormat: Text.PlainText
-        color: root.settings.textColor
+        color: root.iconColor
         font.family: root.settings.iconFont.family
         font.weight: root.settings.iconFont.weight
         font.variableAxes: root.settings.iconFont.variableAxes
         font.pixelSize: root.settings.iconSize
+    }
+
+    LayoutIcon {
+        id: drawn
+
+        anchors.centerIn: parent
+        visible: root.glyph === ""
+        shape: Logic.iconShape(root.displayState, DisplaysState.error)
+        color: root.iconColor
+        size: root.settings.iconSize
     }
 
     MouseArea {
@@ -267,6 +308,15 @@ Item {
         font: root.settings.popupSmallFont
     }
 
+    // The name of a setting in a monitor card's Display settings
+    component SettingName: Text {
+        Layout.preferredWidth: 104
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        color: root.settings.popupSecondaryTextColor
+        font: root.settings.popupFont
+    }
+
     BackdropPopup {
         id: popup
 
@@ -278,6 +328,8 @@ Item {
         anchor: root
         font: root.settings.popupFont
         theme: root.theme
+        // Stays open while a change waits for Keep, so a click elsewhere doesn't hide the countdown
+        pinned: DisplaysState.pending !== null
         backdropItem: surface
         enter: NumberAnimation { target: popup; property: "reveal"; to: 1; duration: root.settings.popupOpenDuration; easing.type: Easing.OutCubic }
         exit: NumberAnimation { target: popup; property: "reveal"; to: 0; duration: root.settings.popupCloseDuration; easing.type: Easing.InCubic }
@@ -385,7 +437,7 @@ Item {
                             color: current ? root.settings.tileCurrentColor
                                 : tileArea.containsMouse ? Qt.tint(root.settings.tileColor, root.settings.popupHoverColor)
                                 : root.settings.tileColor
-                            opacity: DisplaysState.switchRunning && !current ? 0.6 : 1
+                            opacity: !DisplaysState.canChange && !current ? 0.6 : 1
                             Accessible.role: Accessible.Button
                             Accessible.name: modelData.label
                             Accessible.onPressAction: root.choose(modelData.value)
@@ -449,7 +501,7 @@ Item {
 
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                enabled: !DisplaysState.switchRunning
+                                enabled: DisplaysState.canChange
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: root.choose(tile.modelData.value)
                             }
@@ -522,7 +574,7 @@ Item {
 
                                     visible: root.monitors.length >= 3
                                     checked: card.modelData.active
-                                    enabled: !DisplaysState.switchRunning && !(card.modelData.active && root.activeCount <= 1)
+                                    enabled: DisplaysState.canChange && !(card.modelData.active && root.activeCount <= 1)
                                     Accessible.name: qsTr("Use %1").arg(card.modelData.name)
                                     onToggled: {
                                         DisplaysState.apply(Logic.customLayout(root.displayState, card.modelData.id,
@@ -564,6 +616,200 @@ Item {
                                         name: qsTr("Contrast of %1").arg(levels.name)
                                         value: levels.contrast
                                         onMoved: value => screenLevels.setDisplayContrast(levels.monitor, value)
+                                    }
+                                }
+                            }
+
+                            // Resolution, refresh rate, HDR, orientation and the main display, for a monitor that's on
+                            DisplaysSection {
+                                id: settingsSection
+
+                                readonly property var display: card.modelData.display
+                                readonly property var controls: Logic.controlsFor(card.modelData)
+                                readonly property bool waiting: DisplaysState.pending !== null
+                                    && DisplaysState.pending.id === card.modelData.id
+                                readonly property var table: Logic.modeTable(display)
+                                readonly property int resolutionIndex: table.findIndex(entry =>
+                                    entry.width === display?.width && entry.height === display?.height)
+                                readonly property var resolution: resolutionIndex >= 0 ? table[resolutionIndex] : null
+                                readonly property var rates: resolution ? resolution.rates : []
+
+                                Layout.fillWidth: true
+                                Layout.topMargin: 6
+                                visible: controls.settings && !waiting
+                                enabled: DisplaysState.canChange
+                                title: qsTr("Display settings")
+                                open: DisplaysState.openSections[card.modelData.id] === true
+                                textColor: root.settings.popupTextColor
+                                hoverColor: root.settings.popupHoverColor
+                                font: root.settings.popupFont
+                                iconFont: root.settings.popupIconFont
+                                chevronClosed: root.settings.icons.chevronClosed
+                                chevronOpen: root.settings.icons.chevronOpen
+                                onToggled: DisplaysState.setSectionOpen(card.modelData.id, !open)
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    SettingName {
+                                        text: qsTr("Resolution")
+                                    }
+
+                                    ComboBox {
+                                        id: resolutionBox
+
+                                        Layout.fillWidth: true
+                                        popup.popupType: Popup.Window
+                                        font: root.settings.popupFont
+                                        model: settingsSection.table
+                                        textRole: "label"
+                                        currentIndex: settingsSection.resolutionIndex
+                                        Accessible.name: qsTr("Resolution of %1").arg(card.modelData.name)
+                                        onActivated: index => {
+                                            const entry = settingsSection.table[index]
+                                            const rate = Logic.rateFor(entry, settingsSection.display.rate)
+                                            if (entry.width !== settingsSection.display.width
+                                                    || entry.height !== settingsSection.display.height)
+                                                DisplaysState.setMode(card.modelData.id, entry.width, entry.height, rate,
+                                                    Logic.modeLabel(entry.width, entry.height, rate, entry.rates))
+                                            // The state the helper reads back decides, not the click
+                                            resolutionBox.currentIndex = Qt.binding(() => settingsSection.resolutionIndex)
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    SettingName {
+                                        text: qsTr("Refresh rate")
+                                    }
+
+                                    ComboBox {
+                                        id: rateBox
+
+                                        Layout.fillWidth: true
+                                        popup.popupType: Popup.Window
+                                        font: root.settings.popupFont
+                                        model: settingsSection.rates.map(rate => Logic.rateLabel(rate, settingsSection.rates))
+                                        currentIndex: settingsSection.rates.indexOf(settingsSection.display?.rate ?? 0)
+                                        Accessible.name: qsTr("Refresh rate of %1").arg(card.modelData.name)
+                                        onActivated: index => {
+                                            const rate = settingsSection.rates[index]
+                                            const display = settingsSection.display
+                                            if (rate !== display.rate)
+                                                DisplaysState.setMode(card.modelData.id, display.width, display.height, rate,
+                                                    Logic.modeLabel(display.width, display.height, rate, settingsSection.rates))
+                                            rateBox.currentIndex = Qt.binding(() =>
+                                                settingsSection.rates.indexOf(settingsSection.display?.rate ?? 0))
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    visible: settingsSection.controls.hdr
+                                    spacing: 8
+
+                                    SettingName {
+                                        Layout.fillWidth: true
+                                        text: qsTr("HDR")
+                                    }
+
+                                    Switch {
+                                        id: hdrSwitch
+
+                                        checked: settingsSection.display?.hdrOn === true
+                                        Accessible.name: qsTr("HDR on %1").arg(card.modelData.name)
+                                        onToggled: {
+                                            DisplaysState.setHdr(card.modelData.id, hdrSwitch.checked, card.modelData.name)
+                                            hdrSwitch.checked = Qt.binding(() => settingsSection.display?.hdrOn === true)
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    SettingName {
+                                        text: qsTr("Orientation")
+                                    }
+
+                                    ComboBox {
+                                        id: orientationBox
+
+                                        readonly property var choices: Logic.orientations()
+
+                                        Layout.fillWidth: true
+                                        popup.popupType: Popup.Window
+                                        font: root.settings.popupFont
+                                        model: choices
+                                        textRole: "label"
+                                        currentIndex: choices.findIndex(choice =>
+                                            choice.value === (settingsSection.display?.rotation ?? 0))
+                                        Accessible.name: qsTr("Orientation of %1").arg(card.modelData.name)
+                                        onActivated: index => {
+                                            const choice = orientationBox.choices[index]
+                                            if (choice.value !== settingsSection.display.rotation)
+                                                DisplaysState.setRotation(card.modelData.id, choice.value, choice.label)
+                                            orientationBox.currentIndex = Qt.binding(() => orientationBox.choices.findIndex(
+                                                entry => entry.value === (settingsSection.display?.rotation ?? 0)))
+                                        }
+                                    }
+                                }
+
+                                Button {
+                                    Layout.alignment: Qt.AlignRight
+                                    visible: settingsSection.controls.makeMain
+                                    text: qsTr("Make main display")
+                                    font: root.settings.popupFont
+                                    onClicked: DisplaysState.makeMain(card.modelData.id, card.modelData.name)
+                                }
+                            }
+
+                            // In place of the section while this monitor's change waits: Keep, or Revert counting down
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.topMargin: 6
+                                visible: settingsSection.waiting
+                                spacing: 6
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("Keep these display settings?")
+                                    textFormat: Text.PlainText
+                                    wrapMode: Text.Wrap
+                                    color: root.settings.popupTextColor
+                                    font: root.settings.popupNameFont
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: DisplaysState.pending?.label ?? ""
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: root.settings.popupSecondaryTextColor
+                                    font: root.settings.popupSmallFont
+                                }
+
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignRight
+                                    spacing: 8
+
+                                    Button {
+                                        text: qsTr("Keep")
+                                        highlighted: true
+                                        font: root.settings.popupFont
+                                        onClicked: DisplaysState.keep()
+                                    }
+
+                                    Button {
+                                        text: qsTr("Revert (%1)").arg(DisplaysState.countdown.seconds)
+                                        font: root.settings.popupFont
+                                        onClicked: DisplaysState.revert()
                                     }
                                 }
                             }

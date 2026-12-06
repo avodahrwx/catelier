@@ -3,9 +3,17 @@
     Reads and switches the display layout for the Displays widget.
 
 .DESCRIPTION
-    list           Prints the layout and every connected monitor as one line of JSON.
+    list           Prints the layout and every connected monitor as one line of JSON; an active monitor also has its mode, rotation, HDR state, the modes it offers and its native resolution.
     check LAYOUT   Asks Windows whether LAYOUT would work, without switching, then prints the state as list does.
     set LAYOUT     Switches to LAYOUT, then prints the new state as list does.
+    mode ID WxH@RATE       Sets a monitor's resolution and refresh rate until keep or revert.
+    rotate ID DEGREES      Turns a monitor to 0, 90, 180 or 270 degrees until keep or revert.
+    keep ID                Saves the monitor's current resolution, refresh rate and orientation.
+    revert ID              Puts back the monitor's saved resolution, refresh rate and orientation.
+    hdr ID on|off          Turns HDR on or off on a monitor that supports it.
+    main ID                Makes the monitor the main display. If a step fails, every display's position is put back.
+    check COMMAND ...      Asks Windows whether a layout or one of the changes above would work, without changing anything;
+                           check main asks SetDisplayConfig whether the whole moved layout would work.
 
     LAYOUT is extend, clone, only:ID, only:main or custom:ID,ID,... (those monitors, extended). On failure the
     script writes {"error": "..."} to the error output and exits with 1. Needs no admin rights. Runs in Windows
@@ -13,13 +21,16 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory, Position = 0)][ValidateSet('list', 'check', 'set')][string] $Command,
-    [Parameter(Position = 1)][string] $Layout = ''
+    [Parameter(Mandatory, Position = 0)]
+    [ValidateSet('list', 'check', 'set', 'mode', 'rotate', 'keep', 'revert', 'hdr', 'main')][string] $Command,
+    [Parameter(Position = 1, ValueFromRemainingArguments)][string[]] $Rest = @()
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+# The commands that change one monitor's settings; check followed by one of them only asks Windows
+$changes = 'mode', 'rotate', 'keep', 'revert', 'hdr', 'main'
 
 $displayConfig = @'
 using System;
@@ -40,6 +51,18 @@ public static class DisplayConfig
     public const uint SDC_ALLOW_PATH_ORDER_CHANGES = 0x2000;
     public const uint PATH_ACTIVE = 0x1;
     public const uint MODE_SOURCE = 1;
+    public const int ENUM_CURRENT_SETTINGS = -1;
+    public const int ENUM_REGISTRY_SETTINGS = -2;
+    public const uint DM_INTERLACED = 0x2;
+    public const uint DM_POSITION = 0x20;
+    public const uint DM_DISPLAYORIENTATION = 0x80;
+    public const uint DM_PELSWIDTH = 0x80000;
+    public const uint DM_PELSHEIGHT = 0x100000;
+    public const uint DM_DISPLAYFREQUENCY = 0x400000;
+    public const uint CDS_UPDATEREGISTRY = 0x1;
+    public const uint CDS_TEST = 0x2;
+    public const uint CDS_SET_PRIMARY = 0x10;
+    public const uint CDS_NORESET = 0x10000000;
     const uint MODE_IDX_INVALID = 0xFFFFFFFF;
     const int ERROR_INSUFFICIENT_BUFFER = 122;
 
@@ -103,6 +126,46 @@ public static class DisplayConfig
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string device;
     }
 
+    // DEVMODEW as a display uses it (220 bytes)
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct DevMode
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string deviceName;
+        public ushort specVersion; public ushort driverVersion; public ushort size; public ushort driverExtra;
+        public uint fields;
+        public int positionX; public int positionY; public uint displayOrientation; public uint displayFixedOutput;
+        public short color; public short duplex; public short yResolution; public short ttOption; public short collate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string formName;
+        public ushort logPixels; public uint bitsPerPel; public uint pelsWidth; public uint pelsHeight;
+        public uint displayFlags; public uint displayFrequency;
+        public uint icmMethod; public uint icmIntent; public uint mediaType; public uint ditherType;
+        public uint reserved1; public uint reserved2; public uint panningWidth; public uint panningHeight;
+    }
+
+    // DISPLAYCONFIG_TARGET_PREFERRED_MODE: the header, then the preferred width and height (80 bytes in all)
+    [StructLayout(LayoutKind.Explicit, Size = 80)]
+    public struct PreferredMode
+    {
+        [FieldOffset(0)] public DeviceInfoHeader header;
+        [FieldOffset(20)] public uint width;
+        [FieldOffset(24)] public uint height;
+    }
+
+    // DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2 (36 bytes); the older DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO is its first
+    // 32 bytes
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ColorInfo
+    {
+        public DeviceInfoHeader header; public uint value; public uint colorEncoding; public uint bitsPerColorChannel;
+        public uint activeColorMode;
+    }
+
+    public class Hdr { public bool Supported; public bool On; }
+
+    // DISPLAYCONFIG_SET_HDR_STATE and DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE: the header, then bit 0 on or off
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ColorState { public DeviceInfoHeader header; public uint value; }
+
     delegate bool MonitorEnumProc(IntPtr monitor, IntPtr dc, IntPtr rect, IntPtr data);
 
     public class Config { public PathInfo[] Paths; public ModeInfo[] Modes; }
@@ -129,6 +192,24 @@ public static class DisplayConfig
     [DllImport("user32.dll")]
     static extern int SetDisplayConfig(uint numPaths, [In] PathInfo[] paths, uint numModes, [In] ModeInfo[] modes,
         uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool EnumDisplaySettingsW(string deviceName, int modeNum, ref DevMode mode);
+
+    [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")]
+    static extern int DisplayConfigGetPreferredMode(ref PreferredMode request);
+
+    [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")]
+    static extern int DisplayConfigGetColorInfo(ref ColorInfo request);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int ChangeDisplaySettingsExW(string deviceName, ref DevMode mode, IntPtr window, uint flags, IntPtr param);
+
+    [DllImport("user32.dll", EntryPoint = "ChangeDisplaySettingsExW")]
+    static extern int ChangeDisplaySettingsNull(IntPtr deviceName, IntPtr mode, IntPtr window, uint flags, IntPtr param);
+
+    [DllImport("user32.dll")]
+    static extern int DisplayConfigSetDeviceInfo(ref ColorState request);
 
     public static Config Query(uint flags)
     {
@@ -168,17 +249,23 @@ public static class DisplayConfig
         return request;
     }
 
-    // The HMONITOR (as a number) of the display a source shows, or 0 when Windows has none for it
-    public static long GetMonitorHandle(LUID adapterId, uint sourceId)
+    // The GDI name of a source, such as \\.\DISPLAY1, or "" when Windows has none for it
+    public static string GetGdiName(LUID adapterId, uint sourceId)
     {
         SourceName request = new SourceName();
         request.header.type = 1; // DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME
         request.header.size = (uint)Marshal.SizeOf(typeof(SourceName));
         request.header.adapterId = adapterId;
         request.header.id = sourceId;
-        if (DisplayConfigGetSourceName(ref request) != 0)
+        return DisplayConfigGetSourceName(ref request) == 0 ? request.viewGdiDeviceName : "";
+    }
+
+    // The HMONITOR (as a number) of the display a source shows, or 0 when Windows has none for it
+    public static long GetMonitorHandle(LUID adapterId, uint sourceId)
+    {
+        string wanted = GetGdiName(adapterId, sourceId);
+        if (wanted == "")
             return 0;
-        string wanted = request.viewGdiDeviceName;
         long found = 0;
         MonitorEnumProc callback = delegate(IntPtr monitor, IntPtr dc, IntPtr rect, IntPtr data)
         {
@@ -196,6 +283,164 @@ public static class DisplayConfig
         return found;
     }
 
+    public static DevMode NewDevMode()
+    {
+        DevMode mode = new DevMode();
+        mode.size = (ushort)Marshal.SizeOf(typeof(DevMode));
+        return mode;
+    }
+
+    // ENUM_CURRENT_SETTINGS or ENUM_REGISTRY_SETTINGS (the saved ones) of a source, by its GDI name
+    public static DevMode GetSettings(string device, int which)
+    {
+        DevMode mode = NewDevMode();
+        if (!EnumDisplaySettingsW(device, which, ref mode))
+            throw new InvalidOperationException("Windows has no " + (which == ENUM_REGISTRY_SETTINGS ? "saved" : "current")
+                + " settings for " + device);
+        return mode;
+    }
+
+    // Every mode Windows offers the source
+    public static DevMode[] ListModes(string device)
+    {
+        System.Collections.Generic.List<DevMode> modes = new System.Collections.Generic.List<DevMode>();
+        for (int index = 0; ; index++)
+        {
+            DevMode mode = NewDevMode();
+            if (!EnumDisplaySettingsW(device, index, ref mode))
+                break;
+            modes.Add(mode);
+        }
+        return modes.ToArray();
+    }
+
+    // A mode's width and height as the monitor stands unrotated: a portrait orientation (1 or 3) swaps them
+    public static uint[] Upright(DevMode mode)
+    {
+        bool tall = mode.displayOrientation == 1 || mode.displayOrientation == 3;
+        return tall ? new uint[] { mode.pelsHeight, mode.pelsWidth } : new uint[] { mode.pelsWidth, mode.pelsHeight };
+    }
+
+    // The monitor's own preferred resolution, or null when Windows doesn't say
+    public static uint[] GetPreferredSize(LUID adapterId, uint targetId)
+    {
+        PreferredMode request = new PreferredMode();
+        request.header.type = 3; // DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_PREFERRED_MODE
+        request.header.size = (uint)Marshal.SizeOf(typeof(PreferredMode));
+        request.header.adapterId = adapterId;
+        request.header.id = targetId;
+        if (DisplayConfigGetPreferredMode(ref request) != 0 || request.width == 0 || request.height == 0)
+            return null;
+        return new uint[] { request.width, request.height };
+    }
+
+    // Whether the monitor supports HDR and has it on. Windows 11 24H2 and later answer type 15
+    // (GET_ADVANCED_COLOR_INFO_2: bit 4 highDynamicRangeSupported, bit 5 highDynamicRangeUserEnabled); older ones
+    // type 9 (GET_ADVANCED_COLOR_INFO: bit 0 advancedColorSupported, bit 1 advancedColorEnabled)
+    public static Hdr GetHdr(LUID adapterId, uint targetId)
+    {
+        Hdr hdr = new Hdr();
+        ColorInfo request = new ColorInfo();
+        request.header.type = 15;
+        request.header.size = (uint)Marshal.SizeOf(typeof(ColorInfo));
+        request.header.adapterId = adapterId;
+        request.header.id = targetId;
+        if (DisplayConfigGetColorInfo(ref request) == 0)
+        {
+            hdr.Supported = (request.value & 0x10) != 0;
+            hdr.On = (request.value & 0x20) != 0;
+            return hdr;
+        }
+        request = new ColorInfo();
+        request.header.type = 9;
+        request.header.size = 32;
+        request.header.adapterId = adapterId;
+        request.header.id = targetId;
+        if (DisplayConfigGetColorInfo(ref request) == 0)
+        {
+            hdr.Supported = (request.value & 0x1) != 0;
+            hdr.On = (request.value & 0x2) != 0;
+        }
+        return hdr;
+    }
+
+    // Sets a source's mode: flags 0 changes it until it's saved or put back, CDS_TEST only asks Windows,
+    // CDS_UPDATEREGISTRY changes and saves it. 0 means it worked; otherwise a DISP_CHANGE code
+    public static int ChangeSettings(string device, DevMode mode, uint flags)
+    {
+        return ChangeDisplaySettingsExW(device, ref mode, IntPtr.Zero, flags, IntPtr.Zero);
+    }
+
+    // Applies every change made with CDS_NORESET at once
+    public static int ApplyPending()
+    {
+        return ChangeDisplaySettingsNull(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 0, IntPtr.Zero);
+    }
+
+    // The mode with a new resolution and rate, given as the unrotated monitor's; a monitor in portrait takes them swapped
+    public static DevMode Sized(DevMode mode, uint width, uint height, uint rate)
+    {
+        if (mode.displayOrientation == 1 || mode.displayOrientation == 3)
+        {
+            uint swap = width;
+            width = height;
+            height = swap;
+        }
+        mode.pelsWidth = width;
+        mode.pelsHeight = height;
+        mode.displayFrequency = rate;
+        mode.fields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
+        return mode;
+    }
+
+    // The mode turned to an orientation (0 to 3, DMDO_DEFAULT to DMDO_270), its sides swapped when that changes
+    // between landscape and portrait
+    public static DevMode Rotated(DevMode mode, uint orientation)
+    {
+        bool wasTall = mode.displayOrientation == 1 || mode.displayOrientation == 3;
+        bool isTall = orientation == 1 || orientation == 3;
+        if (wasTall != isTall)
+        {
+            uint swap = mode.pelsWidth;
+            mode.pelsWidth = mode.pelsHeight;
+            mode.pelsHeight = swap;
+        }
+        mode.displayOrientation = orientation;
+        mode.fields = DM_DISPLAYORIENTATION | DM_PELSWIDTH | DM_PELSHEIGHT;
+        return mode;
+    }
+
+    public static DevMode Moved(DevMode mode, int x, int y)
+    {
+        mode.positionX = x;
+        mode.positionY = y;
+        mode.fields = DM_POSITION;
+        return mode;
+    }
+
+    // The mode with the fields that keep or put back a resolution, rate and orientation
+    public static DevMode Whole(DevMode mode)
+    {
+        mode.fields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY | DM_DISPLAYORIENTATION;
+        return mode;
+    }
+
+    // Turns HDR on or off: type 16 (SET_HDR_STATE, Windows 11 24H2 and later), then type 10
+    // (SET_ADVANCED_COLOR_STATE). 0 means it worked; otherwise the second call's code
+    public static int SetHdr(LUID adapterId, uint targetId, bool on)
+    {
+        ColorState request = new ColorState();
+        request.header.type = 16;
+        request.header.size = (uint)Marshal.SizeOf(typeof(ColorState));
+        request.header.adapterId = adapterId;
+        request.header.id = targetId;
+        request.value = on ? 1u : 0u;
+        if (DisplayConfigSetDeviceInfo(ref request) == 0)
+            return 0;
+        request.header.type = 10;
+        return DisplayConfigSetDeviceInfo(ref request);
+    }
+
     // The path turned on, with no modes, so Windows picks each monitor's mode and position
     public static PathInfo Activated(PathInfo path)
     {
@@ -209,6 +454,22 @@ public static class DisplayConfig
     {
         uint count = paths == null ? 0u : (uint)paths.Length;
         return SetDisplayConfig(count, paths, 0, null, flags);
+    }
+
+    // Asks Windows whether the configuration would work with every source mode moved by (-dx, -dy), the way the
+    // main display moves everything; nothing is applied. 0 means it would; otherwise an ERROR_ code
+    public static int ValidateMoved(Config config, int dx, int dy)
+    {
+        ModeInfo[] modes = (ModeInfo[])config.Modes.Clone();
+        for (int i = 0; i < modes.Length; i++)
+        {
+            if (modes[i].infoType != MODE_SOURCE)
+                continue;
+            modes[i].positionX -= dx;
+            modes[i].positionY -= dy;
+        }
+        uint flags = SDC_VALIDATE | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES;
+        return SetDisplayConfig((uint)config.Paths.Length, config.Paths, (uint)modes.Length, modes, flags);
     }
 }
 '@
@@ -271,8 +532,13 @@ function Read-Monitors {
         $activePath = @($active.Paths | Where-Object { (Get-Key $_.targetInfo) -eq $key }) | Select-Object -First 1
         $isMain = $false
         $handle = [int64]0
+        $gdi = ''
+        $hz = 0
         if ($null -ne $activePath) {
             $handle = [DisplayConfig]::GetMonitorHandle($activePath.sourceInfo.adapterId, $activePath.sourceInfo.id)
+            $gdi = [DisplayConfig]::GetGdiName($activePath.sourceInfo.adapterId, $activePath.sourceInfo.id)
+            $refresh = $activePath.targetInfo.refreshRate
+            if ($refresh.denominator -ne 0) { $hz = [math]::Round($refresh.numerator / $refresh.denominator, 2) }
             $index = $activePath.sourceInfo.modeInfoIdx
             if ($index -lt $active.Modes.Count) {
                 $mode = $active.Modes[$index]
@@ -286,6 +552,9 @@ function Read-Monitors {
             Active     = $null -ne $activePath
             Main       = $isMain
             Handle     = $handle
+            Gdi        = $gdi
+            Hz         = $hz
+            Target     = $target
             TargetKey = $key
             AdapterHigh = $target.adapterId.High
             AdapterLow = $target.adapterId.Low
@@ -314,13 +583,62 @@ function Read-Layout {
     'other'
 }
 
+# An active monitor's mode, rotation, HDR, the modes it offers (each resolution once, largest first, with its whole-
+# number refresh rates, highest first) and its native resolution. Widths and heights are the unrotated monitor's
+function Read-Display($Monitor) {
+    $current = [DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS)
+    $size = [DisplayConfig]::Upright($current)
+    $table = @{}
+    foreach ($mode in [DisplayConfig]::ListModes($Monitor.Gdi)) {
+        if (($mode.displayFlags -band [DisplayConfig]::DM_INTERLACED) -ne 0 -or $mode.displayFrequency -le 1) { continue }
+        $sides = [DisplayConfig]::Upright($mode)
+        $key = '{0}x{1}' -f $sides[0], $sides[1]
+        if (-not $table.ContainsKey($key)) {
+            $table[$key] = @{ Width = [int]$sides[0]; Height = [int]$sides[1]; Rates = @{} }
+        }
+        $table[$key].Rates[[int]$mode.displayFrequency] = $true
+    }
+    $modes = @($table.Values |
+        Sort-Object -Property @{ Expression = { $_.Width * $_.Height }; Descending = $true },
+            @{ Expression = { $_.Width }; Descending = $true } |
+        ForEach-Object {
+            [ordered]@{ width = $_.Width; height = $_.Height; rates = @($_.Rates.Keys | Sort-Object -Descending) }
+        })
+    $preferred = [DisplayConfig]::GetPreferredSize($Monitor.Target.adapterId, $Monitor.Target.id)
+    $native = if ($null -ne $preferred) { [ordered]@{ width = [int]$preferred[0]; height = [int]$preferred[1] } }
+        elseif ($modes.Count -gt 0) { [ordered]@{ width = $modes[0].width; height = $modes[0].height } }
+        else { $null }
+    $hdr = [DisplayConfig]::GetHdr($Monitor.Target.adapterId, $Monitor.Target.id)
+    $rate = [int]$current.displayFrequency
+    [ordered]@{
+        mode     = [ordered]@{ width = [int]$size[0]; height = [int]$size[1]; hz = $(if ($Monitor.Hz -gt 0) { $Monitor.Hz } else { $rate }); rate = $rate }
+        rotation = [int]$current.displayOrientation * 90
+        hdr      = [ordered]@{ supported = $hdr.Supported; on = $hdr.On }
+        modes    = $modes
+        native   = $native
+    }
+}
+
 function Get-State {
     $monitors = Read-Monitors
     [ordered]@{
         layout   = Read-Layout
         monitors = @($monitors | ForEach-Object {
-                [ordered]@{ id = $_.Id; name = $_.Name; connection = $_.Connection; active = $_.Active; main = $_.Main
+                $entry = [ordered]@{ id = $_.Id; name = $_.Name; connection = $_.Connection; active = $_.Active; main = $_.Main
                     hmonitor = $_.Handle }
+                if ($_.Active -and $_.Gdi -ne '') {
+                    # One monitor Windows can't read right now (a mode change in progress) loses its display fields
+                    # instead of turning the whole state into an error
+                    $monitor = $_
+                    try {
+                        $display = Read-Display $monitor
+                        foreach ($key in $display.Keys) { $entry[$key] = $display[$key] }
+                    }
+                    catch {
+                        [Console]::Error.WriteLine("Displays: couldn't read the settings of $($monitor.Name): $($_.Exception.Message)")
+                    }
+                }
+                $entry
             })
     }
 }
@@ -391,14 +709,165 @@ function Invoke-Layout([string] $Value, [bool] $Validate) {
     if ($second -ne 0) { throw "Windows refused $Value (codes $first, $second)" }
 }
 
+function Find-Active([string] $Id) {
+    $monitor = @(Read-Monitors | Where-Object { $_.Id -eq $Id }) | Select-Object -First 1
+    if ($null -eq $monitor) { throw "No connected monitor has the id $Id" }
+    if (-not $monitor.Active -or $monitor.Gdi -eq '') { throw "$($monitor.Name) is off" }
+    $monitor
+}
+
+# CDS_TEST when only asking Windows, otherwise the flags the change uses
+function Get-ChangeFlags([bool] $Validate, [uint32] $Flags) {
+    if ($Validate) { return [DisplayConfig]::CDS_TEST }
+    $Flags
+}
+
+function Send-Mode([string] $Gdi, $Mode, [uint32] $Flags, [string] $What) {
+    $result = [DisplayConfig]::ChangeSettings($Gdi, $Mode, $Flags)
+    if ($result -ne 0) { throw "Windows couldn't set $What (code $result)" }
+}
+
+# Resolution and refresh rate, until keep saves them or revert puts the saved ones back
+function Set-Mode($Monitor, [string] $Value, [bool] $Validate) {
+    if ($Value -notmatch '^(\d+)x(\d+)@(\d+)$') { throw "mode needs WIDTHxHEIGHT@RATE, such as 2560x1440@144, not '$Value'" }
+    $width = [int]$Matches[1]
+    $height = [int]$Matches[2]
+    $rate = [int]$Matches[3]
+    $entry = @((Read-Display $Monitor).modes | Where-Object { $_.width -eq $width -and $_.height -eq $height }) |
+        Select-Object -First 1
+    if ($null -eq $entry) { throw "$($Monitor.Name) has no ${width}x$height mode" }
+    if ($entry.rates -notcontains $rate) { throw "$($Monitor.Name) has no $rate Hz at ${width}x$height" }
+    $current = [DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS)
+    $mode = [DisplayConfig]::Sized($current, [uint32]$width, [uint32]$height, [uint32]$rate)
+    Send-Mode $Monitor.Gdi $mode (Get-ChangeFlags $Validate 0) "${width}x$height at $rate Hz on $($Monitor.Name)"
+}
+
+# Orientation, until keep or revert
+function Set-Rotation($Monitor, [string] $Value, [bool] $Validate) {
+    $orientations = @{ '0' = 0; '90' = 1; '180' = 2; '270' = 3 }
+    if (-not $orientations.ContainsKey($Value)) { throw "rotate needs 0, 90, 180 or 270, not '$Value'" }
+    $current = [DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS)
+    $mode = [DisplayConfig]::Rotated($current, [uint32]$orientations[$Value])
+    Send-Mode $Monitor.Gdi $mode (Get-ChangeFlags $Validate 0) "a rotation of $Value degrees on $($Monitor.Name)"
+}
+
+# Saves the monitor's current resolution, rate and orientation
+function Save-Settings($Monitor, [bool] $Validate) {
+    $mode = [DisplayConfig]::Whole([DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS))
+    Send-Mode $Monitor.Gdi $mode (Get-ChangeFlags $Validate ([DisplayConfig]::CDS_UPDATEREGISTRY)) "the settings of $($Monitor.Name)"
+}
+
+# Puts back the monitor's saved resolution, rate and orientation
+function Restore-Settings($Monitor, [bool] $Validate) {
+    $mode = [DisplayConfig]::Whole([DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_REGISTRY_SETTINGS))
+    Send-Mode $Monitor.Gdi $mode (Get-ChangeFlags $Validate 0) "the saved settings of $($Monitor.Name)"
+}
+
+function Set-Hdr($Monitor, [string] $Value, [bool] $Validate) {
+    if ($Value -ne 'on' -and $Value -ne 'off') { throw "hdr needs on or off, not '$Value'" }
+    $hdr = [DisplayConfig]::GetHdr($Monitor.Target.adapterId, $Monitor.Target.id)
+    if (-not $hdr.Supported) { throw "$($Monitor.Name) doesn't support HDR" }
+    if ($Validate) { return }
+    $result = [DisplayConfig]::SetHdr($Monitor.Target.adapterId, $Monitor.Target.id, $Value -eq 'on')
+    if ($result -ne 0) { throw "Windows couldn't turn HDR $Value on $($Monitor.Name) (code $result)" }
+}
+
+# Makes the monitor the main display: it moves to 0,0 and every other display moves by the same amount, all saved and
+# applied together. A check asks SetDisplayConfig whether the whole moved layout would work and changes nothing. If a
+# real change fails part-way, every display's position is written back before the error is thrown
+function Set-Main($Monitor, [bool] $Validate) {
+    $mainMode = [DisplayConfig]::GetSettings($Monitor.Gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS)
+    if ($Validate) {
+        $config = [DisplayConfig]::Query([DisplayConfig]::QDC_ONLY_ACTIVE_PATHS)
+        $path = @($config.Paths | Where-Object { (Get-Key $_.targetInfo) -eq $Monitor.TargetKey }) | Select-Object -First 1
+        if ($null -eq $path) { throw "$($Monitor.Name) is off" }
+        $index = $path.sourceInfo.modeInfoIdx
+        if ($index -ge $config.Modes.Count -or $config.Modes[$index].infoType -ne [DisplayConfig]::MODE_SOURCE) {
+            throw "Windows has no position for $($Monitor.Name)"
+        }
+        $source = $config.Modes[$index]
+        $result = [DisplayConfig]::ValidateMoved($config, $source.positionX, $source.positionY)
+        if ($result -ne 0) { throw "Windows wouldn't make $($Monitor.Name) the main display (code $result)" }
+        return
+    }
+    $sources = @(Read-Monitors | Where-Object { $_.Active -and $_.Gdi -ne '' } | ForEach-Object { $_.Gdi } |
+        Sort-Object -Unique)
+    # Every display's position now, so a failure can put them back
+    $originals = @{}
+    foreach ($gdi in $sources) { $originals[$gdi] = [DisplayConfig]::GetSettings($gdi, [DisplayConfig]::ENUM_CURRENT_SETTINGS) }
+    $pending = [DisplayConfig]::CDS_UPDATEREGISTRY -bor [DisplayConfig]::CDS_NORESET
+    try {
+        foreach ($gdi in $sources) {
+            $current = $originals[$gdi]
+            $mode = [DisplayConfig]::Moved($current, $current.positionX - $mainMode.positionX, $current.positionY - $mainMode.positionY)
+            $flags = $pending
+            if ($gdi -eq $Monitor.Gdi) { $flags = $flags -bor [DisplayConfig]::CDS_SET_PRIMARY }
+            $what = if ($gdi -eq $Monitor.Gdi) { "$($Monitor.Name) as the main display" } else { "the position of $gdi for $($Monitor.Name) as the main display" }
+            Send-Mode $gdi $mode $flags $what
+        }
+        $result = [DisplayConfig]::ApplyPending()
+        if ($result -ne 0) { throw "Windows couldn't make $($Monitor.Name) the main display (code $result)" }
+    }
+    catch {
+        $failure = $_
+        # Best effort: write each original position back, then apply once; errors here are ignored
+        foreach ($gdi in $sources) {
+            try {
+                $original = $originals[$gdi]
+                $back = [DisplayConfig]::Moved($original, $original.positionX, $original.positionY)
+                # The display that was at 0,0 was the main display; flag it main again
+                $flags = $pending
+                if ($original.positionX -eq 0 -and $original.positionY -eq 0) { $flags = $flags -bor [DisplayConfig]::CDS_SET_PRIMARY }
+                [void][DisplayConfig]::ChangeSettings($gdi, $back, $flags)
+            }
+            catch { }
+        }
+        try { [void][DisplayConfig]::ApplyPending() } catch { }
+        throw $failure
+    }
+}
+
+# One of the commands in $changes, on the monitor its first argument names
+function Invoke-Change([string] $Name, [string[]] $Arguments, [bool] $Validate) {
+    if ($null -eq $Arguments) { $Arguments = @() }
+    if ($Arguments.Count -lt 1 -or $Arguments[0] -eq '') { throw "$Name needs a monitor id" }
+    $monitor = Find-Active $Arguments[0]
+    $value = if ($Arguments.Count -gt 1) { $Arguments[1] } else { '' }
+    switch ($Name) {
+        'mode' { Set-Mode $monitor $value $Validate }
+        'rotate' { Set-Rotation $monitor $value $Validate }
+        'keep' { Save-Settings $monitor $Validate }
+        'revert' { Restore-Settings $monitor $Validate }
+        'hdr' { Set-Hdr $monitor $value $Validate }
+        'main' { Set-Main $monitor $Validate }
+    }
+}
+
+function Get-Layout([string[]] $Arguments, [string] $Name) {
+    if ($null -eq $Arguments -or $Arguments.Count -eq 0 -or $Arguments[0] -eq '') {
+        throw "$Name needs a layout: extend, clone, only:ID, only:main or custom:ID,ID"
+    }
+    $Arguments[0]
+}
+
 try {
     Add-Type -TypeDefinition $displayConfig
-    if ($Command -ne 'list' -and $Layout -eq '') {
-        throw "$Command needs a layout: extend, clone, only:ID, only:main or custom:ID,ID"
+    $arguments = @(if ($null -ne $Rest) { $Rest })
+    if ($Command -eq 'set') {
+        Invoke-Layout (Get-Layout $arguments 'set') $false
     }
-    if ($Command -eq 'check') { Invoke-Layout $Layout $true }
-    if ($Command -eq 'set') { Invoke-Layout $Layout $false }
-    Get-State | ConvertTo-Json -Depth 4 -Compress
+    elseif ($Command -eq 'check') {
+        if ($arguments.Count -gt 0 -and $changes -contains $arguments[0]) {
+            Invoke-Change $arguments[0] @($arguments | Select-Object -Skip 1) $true
+        }
+        else {
+            Invoke-Layout (Get-Layout $arguments 'check') $true
+        }
+    }
+    elseif ($Command -ne 'list') {
+        Invoke-Change $Command $arguments $false
+    }
+    Get-State | ConvertTo-Json -Depth 8 -Compress
     exit 0
 }
 catch {
