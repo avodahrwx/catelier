@@ -5,8 +5,8 @@ import Yasb
 import Yasb.Themes
 
 // Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from the
-// setup's settings file, %LOCALAPPDATA%\YASB\settings\<setup id>.json, which updates of Purrlescence or of a config
-// never touch. The setup id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
+// config's settings file, %LOCALAPPDATA%\YASB\settings\<config id>.json, which updates of Purrlescence or of a config
+// never touch. The config id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
 // "config" when there's none. Purrlescence keeps its options in a section of its own, and only the ones you change:
 //
 //   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
@@ -42,7 +42,7 @@ Theme {
 
     // The name of this theme's section in the settings file
     readonly property string settingsId: "avodahrwx.purrlescence"
-    // The setup's settings file, read when the theme loads and again by reloadSettings()
+    // The config's settings file, read when the theme loads and again by reloadSettings()
     property string settingsFile: setupSettingsFile()
     // The file's text: "" when there's no file
     property string settingsText: readSettingsFile()
@@ -77,7 +77,7 @@ Theme {
         ]
     }
 
-    // The setup's settings file, named after the id in the config folder's manifest.json, or config.json
+    // The config's settings file, named after the id in the config folder's manifest.json, or config.json
     function setupSettingsFile(): string {
         let id = "config"
         if (FileStore.exists("manifest.json")) {
