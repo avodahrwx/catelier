@@ -70,7 +70,7 @@ To use only part of Catelier with your own bar, install that part instead:
 | The komorebi widget | `yasbc addons install avodahrwx.komorebi` | Add `avodahrwx.komorebi` to a bar |
 | The GlazeWM widget | `yasbc addons install avodahrwx.glazewm` | Add `avodahrwx.glazewm` to a bar |
 | The drives widget | `yasbc addons install avodahrwx.drives` | Add `avodahrwx.drives` to a bar |
-| The tasks widget | `yasbc addons install avodahrwx.tasks` | Add `avodahrwx.tasks` to a bar |
+| The tasks widget | `yasbc addons install https://github.com/avodahrwx/yasb-addons-tasks` | Add `avodahrwx.tasks` to a bar |
 | The Prefs widget | `yasbc addons install https://github.com/avodahrwx/yasb-addons-prefs` | Make a settings copy that lists your entries, as in [Prefs](#prefs) |
 
 ## Settings
