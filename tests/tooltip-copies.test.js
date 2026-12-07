@@ -1,6 +1,7 @@
 // Each custom widget carries its own copies of shared files, since an addon must hold every file it needs. They must
-// match their source: CatelierTooltip.qml from catelier/lib, LayoutGlyph.qml from the Komorebi widget. Prefs, Displays and
-// Drives are made in their own repositories and have their own tooltips, so their own copy tests check them instead.
+// match their source: CatelierTooltip.qml from catelier/lib, LayoutGlyph.qml from the Komorebi widget. Prefs, Displays,
+// Drives and Tasks are made in their own repositories and have their own tooltips, so their own copy tests check them
+// instead.
 const test = require("node:test")
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
@@ -8,7 +9,7 @@ const path = require("node:path")
 const { config } = require("./helpers/yasb")
 
 const widgets = path.join(config, "widgets")
-const external = ["avodahrwx.prefs", "avodahrwx.displays", "avodahrwx.drives"]
+const external = ["avodahrwx.prefs", "avodahrwx.displays", "avodahrwx.drives", "avodahrwx.tasks"]
 const custom = fs.existsSync(widgets)
     ? fs.readdirSync(widgets).filter(name => name.startsWith("avodahrwx.") && !external.includes(name))
     : []

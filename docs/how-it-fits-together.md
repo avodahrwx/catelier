@@ -96,7 +96,7 @@ A widget name in `config.yaml` finds the first match: a folder in `widgets`, the
 | Kind | Name | Root of its QML | Made by | Examples in Catelier |
 | --- | --- | --- | --- | --- |
 | Copy of a built-in | The built-in's name, such as `Clock` | `Clock { settings { … } }` from `Yasb.Widgets` | `yasbc addons install Clock`; updated with `yasbc addons update` | Clock, Cpu, Volume, Media, Systray and more |
-| Widget addon | An id, `login.name`, with a `manifest.json` | Its own widget | `yasbc addons install ID` or a GitHub link; an update replaces the folder | avodahrwx.komorebi, .glazewm, .drives, .displays and .prefs; amnweb.controlcenter |
+| Widget addon | An id, `login.name`, with a `manifest.json` | Its own widget | `yasbc addons install ID` or a GitHub link; an update replaces the folder | avodahrwx.komorebi, .glazewm, .drives, .displays, .prefs and .tasks; amnweb.controlcenter |
 | Your own widget | Any `Name\Name.qml` | Anything, often another widget as its base | You | ClockDate (a second Clock), CatelierPrefs (Prefs with Catelier's title), CatelierControls |
 | Shared files | `lib\`, beside `widgets` | Components that widgets import | You | `lib\CatelierTooltip.qml`, imported as `"../../lib"` |
 
@@ -176,10 +176,12 @@ In this repository, the `catelier` folder is the config addon: what you'd find i
 it. To develop against a live bar, link its folders into your config folder (with junctions or symbolic links), so
 saving a file in the repository reloads the bar.
 
-- Prefs, Displays and Drives are developed in their own repositories ([Prefs](https://github.com/avodahrwx/yasb-addons-prefs),
-  [Displays](https://github.com/avodahrwx/yasb-addons-displays), [Drives](https://github.com/avodahrwx/yasb-addons-drives)).
-  `tools\sync-prefs.ps1`, `tools\sync-displays.ps1` and `tools\sync-drives.ps1` copy them into `catelier\widgets`,
-  and the tests check that the copies still match.
+- Prefs, Displays, Drives and Tasks are developed in their own repositories
+  ([Prefs](https://github.com/avodahrwx/yasb-addons-prefs),
+  [Displays](https://github.com/avodahrwx/yasb-addons-displays), [Drives](https://github.com/avodahrwx/yasb-addons-drives),
+  [Tasks](https://github.com/avodahrwx/yasb-addons-tasks)).
+  `tools\sync-prefs.ps1`, `tools\sync-displays.ps1`, `tools\sync-drives.ps1` and `tools\sync-tasks.ps1` copy them into
+  `catelier\widgets`, and the tests check that the copies still match.
 - The komorebi and GlazeWM widgets, Purrlescence and Taboret live here.
 - `tools\build-addons.ps1` builds one ZIP per addon into `dist`, for yasb-addons.
 - `node --test tests/*.test.js` runs the tests, which include compiling every QML file against YASB.

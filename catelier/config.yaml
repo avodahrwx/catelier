@@ -53,6 +53,7 @@ bars:
         - Volume
         - CatelierControls
       status:
+        - avodahrwx.tasks
         - Updates
         - Github
         - Notifications
