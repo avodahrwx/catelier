@@ -1,8 +1,8 @@
 import "avodahrwx.purrlescence"
 
 // Catelier's theme. Your settings (flavor, accent, translucency, radius, density and barBorder) go in
-// %LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json, which updates never touch, in Purrlescence's section. For
-// example:
+// %LOCALAPPDATA%\YASB\data\avodahrwx.prefs\avodahrwx.catelier.json, which updates never touch, in Purrlescence's
+// section. For example:
 //
 //   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
 //

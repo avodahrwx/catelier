@@ -2,7 +2,7 @@ Catelier is a floating bar of pills in Catppuccin colors. The launcher, window m
 
 It comes with the Purrlescence theme, the Taboret layout and four widgets of its own: Komorebi, GlazeWM, Drives and Prefs. It also includes amnweb's Control Center (MIT), with its tiles rounded to match.
 
-Your settings are in a panel that opens from the dots button at the right end of the bar: the flavor (or `auto`, which follows Windows' dark and light mode), the accent, translucency, corner radius, spacing and the bar's border. They're saved in `%LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json`, outside the config folder, so updating Catelier or any of its addons keeps them. An addon you add to the bar that supports Prefs shows its settings in the same panel.
+Your settings are in a panel that opens from the dots button at the right end of the bar: the flavor (or `auto`, which follows Windows' dark and light mode), the accent, translucency, corner radius, spacing and the bar's border. They're saved in `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs\avodahrwx.catelier.json`, outside the config folder, so updating Catelier or any of its addons keeps them. An addon you add to the bar that supports Prefs shows its settings in the same panel.
 
 It's set up for komorebi. For GlazeWM, put `avodahrwx.glazewm` in the `wm` slot of both bars in `config.yaml`. With neither, use `WindowsDesktops`. The GlazeWM widget hasn't been tested with GlazeWM running, because the developer uses komorebi.
 

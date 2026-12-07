@@ -5,8 +5,8 @@ import Yasb
 import Yasb.Themes
 
 // Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from the
-// config's settings file, %LOCALAPPDATA%\YASB\settings\<config id>.json, which updates of Purrlescence or of a config
-// never touch. The config id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
+// config's settings file, <config id>.json in Prefs' data folder, %LOCALAPPDATA%\YASB\data\avodahrwx.prefs, which
+// updates of Purrlescence or of a config never touch. The config id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
 // "config" when there's none. Purrlescence keeps its options in a section of its own, and only the ones you change:
 //
 //   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
@@ -43,7 +43,7 @@ Theme {
     // The name of this theme's section in the settings file
     readonly property string settingsId: "avodahrwx.purrlescence"
     // The config's settings file, read when the theme loads and again by reloadSettings()
-    property string settingsFile: setupSettingsFile()
+    property string settingsFile: configSettingsFile()
     // The file's text: "" when there's no file
     property string settingsText: readSettingsFile()
     readonly property var userSettings: sectionOf(settingsText)
@@ -77,8 +77,9 @@ Theme {
         ]
     }
 
-    // The config's settings file, named after the id in the config folder's manifest.json, or config.json
-    function setupSettingsFile(): string {
+    // The config's settings file, in Prefs' data folder and named after the id in the config folder's manifest.json, or
+    // config.json
+    function configSettingsFile(): string {
         let id = "config"
         if (FileStore.exists("manifest.json")) {
             try {
@@ -89,12 +90,17 @@ Theme {
                 console.warn(`Purrlescence: the config folder's manifest.json isn't valid JSON: ${error}`)
             }
         }
-        return "%LOCALAPPDATA%\\YASB\\settings\\" + id + ".json"
+        return "%LOCALAPPDATA%\\YASB\\data\\avodahrwx.prefs\\" + id + ".json"
     }
 
-    // Checking that the file exists first keeps a missing file out of the log
+    // Checking that the file exists first keeps a missing file out of the log. Before YASB gave addons data folders,
+    // Prefs kept the file in %LOCALAPPDATA%\YASB\settings. The theme loads before Prefs copies it across, so until then
+    // the old file is read
     function readSettingsFile(): string {
-        return FileStore.exists(settingsFile) ? FileStore.read(settingsFile) : ""
+        if (FileStore.exists(settingsFile))
+            return FileStore.read(settingsFile)
+        const old = "%LOCALAPPDATA%\\YASB\\settings\\" + settingsFile.split("\\").pop()
+        return settingsFile === configSettingsFile() && FileStore.exists(old) ? FileStore.read(old) : ""
     }
 
     // Reads the settings file again, for the Prefs widget after it saves the file

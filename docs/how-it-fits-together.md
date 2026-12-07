@@ -129,8 +129,8 @@ and Taboret come as a matched pair.
 
 Updating an addon replaces its folder, and installing a config replaces the whole config folder. So the values you
 choose (flavor, accent, translucency, corners, spacing, border) live in a file of their own:
-`%LOCALAPPDATA%\YASB\settings\avodahrwx.catelier.json`, named after the id in the config's `manifest.json`, with a
-section for each addon. Prefs edits that file.
+`avodahrwx.catelier.json` in Prefs' data folder, `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs`, named after the id in
+the config's `manifest.json`, with a section for each addon. Prefs edits that file.
 
 ![Addons on the bar offer prefsItems. The Prefs panel shows them. Apply writes the settings file. Each addon reads its section again through reloadSettings() or userSettings, with no restart.](images/yasb3-settings-loop.svg)
 
@@ -162,13 +162,15 @@ YASB reads only your config folder, `%USERPROFILE%\.config\yasb`. Installed, Cat
 | `widgets\avodahrwx.*\` | Widget addons |
 | `yasb.log` | What YASB did and what failed; `yasbc log` follows it |
 
-Your data lives outside the config folder, in `%LOCALAPPDATA%\YASB`, so updates never touch it:
+Your data lives outside the config folder, in YASB's data folders, `%LOCALAPPDATA%\YASB\data`, so updates never
+touch it. Each addon has a folder of its own, named after it:
 
 | Path | What it is |
 | --- | --- |
-| `settings\avodahrwx.catelier.json` | The values you set in Prefs |
-| `avodahrwx.prefs.sections.json` | Which Prefs sections are open |
-| `avodahrwx.displays.log` | Displays' record of display changes and reverts |
+| `avodahrwx.prefs\avodahrwx.catelier.json` | The values you set in Prefs |
+| `avodahrwx.prefs\sections.json` | Which Prefs sections are open |
+| `avodahrwx.displays\displays.log` | Displays' record of display changes and reverts |
+| `avodahrwx.tasks\cache.json` | The last task list Tasks read |
 
 ### Working on Catelier itself
 
