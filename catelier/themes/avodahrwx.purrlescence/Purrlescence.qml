@@ -6,8 +6,9 @@ import Yasb.Themes
 
 // Purrlescence: Catppuccin for YASB 3, in all four flavors and any of the 14 accents. Its options are read from the
 // config's settings file, <config id>.json in Prefs' data folder, %LOCALAPPDATA%\YASB\data\avodahrwx.prefs, which
-// updates of Purrlescence or of a config never touch. The config id is the id in the config folder's manifest.json, avodahrwx.catelier for Catelier, or
-// "config" when there's none. Purrlescence keeps its options in a section of its own, and only the ones you change:
+// updates of Purrlescence or of a config never touch. The config id is the id in the config folder's manifest.json,
+// avodahrwx.catelier for Catelier, or "config" when there's none. PrefsReader.qml, from Prefs, reads it. Purrlescence
+// keeps its options in a section of its own, and only the ones you change:
 //
 //   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
 //
@@ -42,11 +43,15 @@ Theme {
 
     // The name of this theme's section in the settings file
     readonly property string prefsId: "avodahrwx.purrlescence"
-    // The config's settings file, read when the theme loads and again by prefsReload()
-    property string settingsFile: configSettingsFile()
-    // The file's text: "" when there's no file
-    property string settingsText: readSettingsFile()
-    readonly property var prefsValues: sectionOf(settingsText)
+    // This theme's section, read when the theme loads and again by prefsReload()
+    readonly property PrefsReader stored: PrefsReader {
+        id: reader
+
+        addon: purr.prefsId
+    }
+    // The config's settings file. Set it only to read another file, such as in a test
+    property alias settingsFile: reader.file
+    readonly property var prefsValues: stored.values
 
     // The options as the Prefs widget shows them, under this title. Each accent's swatch is in the flavor in use
     readonly property string prefsTitle: "Purrlescence"
@@ -77,62 +82,9 @@ Theme {
         ]
     }
 
-    // The config's settings file, in Prefs' data folder and named after the id in the config folder's manifest.json, or
-    // config.json
-    function configSettingsFile(): string {
-        let id = "config"
-        if (FileStore.exists("manifest.json")) {
-            try {
-                const manifest = JSON.parse(FileStore.read("manifest.json"))
-                if (typeof manifest?.id === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(manifest.id))
-                    id = manifest.id
-            } catch (error) {
-                console.warn(`Purrlescence: the config folder's manifest.json isn't valid JSON: ${error}`)
-            }
-        }
-        return "%LOCALAPPDATA%\\YASB\\data\\avodahrwx.prefs\\" + id + ".json"
-    }
-
-    // Checking that the file exists first keeps a missing file out of the log. Before YASB gave addons data folders,
-    // Prefs kept the file in %LOCALAPPDATA%\YASB\settings. The theme loads before Prefs copies it across, so until then
-    // the old file is read
-    function readSettingsFile(): string {
-        if (FileStore.exists(settingsFile))
-            return FileStore.read(settingsFile)
-        const old = "%LOCALAPPDATA%\\YASB\\settings\\" + settingsFile.split("\\").pop()
-        return settingsFile === configSettingsFile() && FileStore.exists(old) ? FileStore.read(old) : ""
-    }
-
     // Reads the settings file again, for the Prefs widget after it saves the file
     function prefsReload() {
-        settingsText = readSettingsFile()
-    }
-
-    // This theme's section of the file. Anything that isn't a JSON object counts as no options, with a warning
-    function sectionOf(text: string): var {
-        if (text.trim() === "")
-            return {}
-        const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value)
-        let parsed
-        try {
-            parsed = JSON.parse(text)
-        } catch (error) {
-            console.warn(`Purrlescence: ${settingsFile} isn't valid JSON, so the defaults are used: ${error}`)
-            return {}
-        }
-        if (!isObject(parsed)) {
-            console.warn(`Purrlescence: ${settingsFile} should hold one JSON object`)
-            return {}
-        }
-        const section = parsed[prefsId]
-        if (section === undefined)
-            return {}
-        if (!isObject(section)) {
-            console.warn(`Purrlescence: "${prefsId}" in ${settingsFile} should be an object, such as `
-                + `{ "accent": "blue" }`)
-            return {}
-        }
-        return section
+        stored.reload()
     }
 
     // An option from the file, or the default when the file doesn't set it or sets it to a value of another type
