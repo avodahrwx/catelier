@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Prefs is developed in its own repository, github.com/avodahrwx/yasb-addons-prefs. Catelier carries a copy of its
-    widget: the files Git tracks at the top of that repository, without README.md, DEVELOPERS.md, LICENSE or anything
+    widget: the files Git tracks at the top of that repository, without README.md, CHANGELOG.md, DEVELOPERS.md, LICENSE or anything
     whose name starts with a dot. The repository is tools\local.json's prefsRepo, or yasb-addons-prefs next to this
     repository. tests\prefs-copy.test.js checks that the copy still matches.
 #>
@@ -27,7 +27,7 @@ if (-not (Test-Path (Join-Path $source 'Prefs.qml'))) {
     throw "No Prefs repository at $source; set prefsRepo in tools\local.json"
 }
 
-$skipped = 'README.md', 'DEVELOPERS.md', 'LICENSE'
+$skipped = 'README.md', 'CHANGELOG.md', 'DEVELOPERS.md', 'LICENSE'
 $files = @(git -C $source ls-files | Where-Object { $_ -notmatch '[\\/]' -and $_ -notlike '.*' -and $_ -notin $skipped })
 if ($LASTEXITCODE -ne 0 -or $files.Count -eq 0) {
     throw "Couldn't list the files Git tracks in $source"

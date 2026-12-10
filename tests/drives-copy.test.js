@@ -11,7 +11,7 @@ const localFile = path.join(repo, "tools", "local.json")
 const local = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, "utf8")) : {}
 const source = local.drivesRepo ?? path.join(repo, "..", "yasb-addons-drives")
 const copy = path.join(config, "widgets", "avodahrwx.drives")
-const skipped = ["README.md", "LICENSE"]
+const skipped = ["README.md", "CHANGELOG.md", "LICENSE"]
 
 test("the Drives copy matches its repository", { skip: !fs.existsSync(path.join(source, "Drives.qml")) }, () => {
     const files = execFileSync("git", ["-C", source, "ls-files"], { encoding: "utf8" }).split("\n")

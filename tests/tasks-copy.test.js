@@ -12,7 +12,7 @@ const localFile = path.join(repo, "tools", "local.json")
 const local = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, "utf8")) : {}
 const source = local.tasksRepo ?? path.join(repo, "..", "yasb-addons-tasks")
 const copy = path.join(config, "widgets", "avodahrwx.tasks")
-const skipped = ["README.md", "LICENSE"]
+const skipped = ["README.md", "CHANGELOG.md", "LICENSE"]
 
 function copied(name) {
     return name !== "" && !skipped.includes(name)

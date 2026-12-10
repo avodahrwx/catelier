@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Tasks is developed in its own repository, yasb-addons-tasks. Catelier carries a copy of its widget: the files Git
-    tracks in that repository, with their folders (Tasks has a backends folder), without README.md, LICENSE, or
+    tracks in that repository, with their folders (Tasks has a backends folder), without README.md, CHANGELOG.md, LICENSE, or
     anything in or named with a leading dot, such as .github with the specs and plans. The repository is tools\local.json's tasksRepo, or
     yasb-addons-tasks next to this repository. tests\tasks-copy.test.js checks that the copy still matches.
 #>
@@ -27,7 +27,7 @@ if (-not (Test-Path (Join-Path $source 'Tasks.qml'))) {
     throw "No Tasks repository at $source; set tasksRepo in tools\local.json"
 }
 
-$skipped = 'README.md', 'LICENSE'
+$skipped = 'README.md', 'CHANGELOG.md', 'LICENSE'
 $files = @(git -C $source ls-files | Where-Object {
         $_ -notin $skipped -and -not ($_ -split '/' | Where-Object { $_ -like '.*' })
     })
