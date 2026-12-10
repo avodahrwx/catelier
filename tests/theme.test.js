@@ -138,7 +138,7 @@ test("bar border: muted by default, the accent, or none", () => {
     assert.equal(results.borderBogus.purrlescence.barBorderWidth, 1)
 })
 
-test("settings file: read when the theme starts, and again by reloadSettings()", () => {
+test("settings file: read when the theme starts, and again by prefsReload()", () => {
     const fromFile = results.fromFile
     assert.equal(fromFile.purrlescence.flavor, "macchiato")
     assert.equal(fromFile.colors.accent, "#ff8aadf4")
@@ -198,7 +198,7 @@ test("radius and density", () => {
 test("the entries Purrlescence offers Prefs pass Prefs' own checks, and follow the flavor", () => {
     const logic = require(path.join(config, "widgets", "avodahrwx.prefs", "prefs-logic.js"))
     const mocha = results.mocha
-    assert.equal(mocha.settingsId, SECTION)
+    assert.equal(mocha.prefsId, SECTION)
     const { items, names } = logic.gatherItems([], [{ addon: SECTION, title: "Purrlescence", items: mocha.prefsItems }])
     const { entries, problems } = logic.checkEntries(items, names)
     assert.deepEqual(problems, [])

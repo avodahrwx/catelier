@@ -5,7 +5,7 @@ python probe_theme.py <YASB source checkout> <themes folder> '<JSON list of sett
 Each settings object holds Purrlescence's properties, such as {"flavor": "mocha"}, and may hold "scheme": "dark" or
 "light" (the default) for Windows' mode. "settingsJson" is written to the settings file the theme reads, which is
 otherwise a file that doesn't exist, so the user's own is never read; "rewriteJson" replaces it once the theme is
-made, and then the theme's reloadSettings() runs, unless "reload" is false. Run it with the checkout's own Python (its
+made, and then the theme's prefsReload() runs, unless "reload" is false. Run it with the checkout's own Python (its
 .venv), which has YASB's packages. It opens no window.
 """
 
@@ -75,7 +75,7 @@ for number, settings in enumerate(settings_list):
     if rewrite is not None:
         write_text(settings_file, rewrite)
         if reload:
-            QMetaObject.invokeMethod(theme, "reloadSettings")
+            QMetaObject.invokeMethod(theme, "prefsReload")
         app.processEvents()
     result = {group: {name: plain(theme.property(group).property(name)) for name in names}
               for group, names in GROUPS.items()}
@@ -85,7 +85,7 @@ for number, settings in enumerate(settings_list):
     # The entries the theme offers the Prefs widget, and the section and file they go to
     items = theme.property("prefsItems")
     result["prefsItems"] = items.toVariant() if isinstance(items, QJSValue) else items
-    result["settingsId"] = theme.property("settingsId")
+    result["prefsId"] = theme.property("prefsId")
     results.append(result)
     theme.deleteLater()
 

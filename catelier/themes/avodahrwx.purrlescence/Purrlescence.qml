@@ -12,7 +12,7 @@ import Yasb.Themes
 //   { "avodahrwx.purrlescence": { "accent": "blue", "barBorder": "accent" } }
 //
 // The theme reads the file when it loads. After editing it by hand, run `yasbc reload`. The Prefs widget
-// (avodahrwx.prefs) shows these options, from prefsItems, and applies its changes at once, through reloadSettings().
+// (avodahrwx.prefs) shows these options, from prefsItems, and applies its changes at once, through prefsReload().
 // A theme of your own that wraps Purrlescence can set the options in QML instead, and what it sets wins over the file:
 //
 //   import "avodahrwx.purrlescence"
@@ -41,12 +41,12 @@ Theme {
     property string barBorder: setting("barBorder", "muted")
 
     // The name of this theme's section in the settings file
-    readonly property string settingsId: "avodahrwx.purrlescence"
-    // The config's settings file, read when the theme loads and again by reloadSettings()
+    readonly property string prefsId: "avodahrwx.purrlescence"
+    // The config's settings file, read when the theme loads and again by prefsReload()
     property string settingsFile: configSettingsFile()
     // The file's text: "" when there's no file
     property string settingsText: readSettingsFile()
-    readonly property var userSettings: sectionOf(settingsText)
+    readonly property var prefsValues: sectionOf(settingsText)
 
     // The options as the Prefs widget shows them, under this title. Each accent's swatch is in the flavor in use
     readonly property string prefsTitle: "Purrlescence"
@@ -104,7 +104,7 @@ Theme {
     }
 
     // Reads the settings file again, for the Prefs widget after it saves the file
-    function reloadSettings() {
+    function prefsReload() {
         settingsText = readSettingsFile()
     }
 
@@ -124,11 +124,11 @@ Theme {
             console.warn(`Purrlescence: ${settingsFile} should hold one JSON object`)
             return {}
         }
-        const section = parsed[settingsId]
+        const section = parsed[prefsId]
         if (section === undefined)
             return {}
         if (!isObject(section)) {
-            console.warn(`Purrlescence: "${settingsId}" in ${settingsFile} should be an object, such as `
+            console.warn(`Purrlescence: "${prefsId}" in ${settingsFile} should be an object, such as `
                 + `{ "accent": "blue" }`)
             return {}
         }
@@ -137,7 +137,7 @@ Theme {
 
     // An option from the file, or the default when the file doesn't set it or sets it to a value of another type
     function setting(name: string, fallback: var): var {
-        const value = userSettings[name]
+        const value = prefsValues[name]
         return typeof value === typeof fallback ? value : fallback
     }
 

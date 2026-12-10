@@ -210,7 +210,7 @@ The tasks widget shows what's due from TickTick or Todoist: a badge on the check
 
 Prefs is the dots button at the right end of the bar. It opens a short list of settings for your theme, layout and widgets together, all kept in one file for the whole config, `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs\avodahrwx.catelier.json`, which updates never touch. **Apply** saves the file and has the addons on each bar read their settings again; closing with changes not applied asks whether to apply or discard them.
 
-The entries come from the addons themselves: Purrlescence brings its own, and so does any addon you add to a bar that supports Prefs, with nothing to set up. `widgets\CatelierPrefs\CatelierPrefs.qml` sets the panel's title, and can list entries of your own to show first. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [AUTHORS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to list entries for your own config and how to make your own theme, layout or widget read its settings.
+The entries come from the addons themselves: Purrlescence brings its own, and so does any addon you add to a bar that supports Prefs, with nothing to set up. `widgets\CatelierPrefs\CatelierPrefs.qml` sets the panel's title, and can list entries of your own to show first. Prefs is its own addon, made in [yasb-addons-prefs](https://github.com/avodahrwx/yasb-addons-prefs), where [DEVELOPERS.md](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/DEVELOPERS.md) explains how to list entries for your own config and how to make your own theme, layout or widget read its settings.
 
 ## Displays
 

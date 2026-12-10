@@ -132,17 +132,17 @@ choose (flavor, accent, translucency, corners, spacing, border) live in a file o
 `avodahrwx.catelier.json` in Prefs' data folder, `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs`, named after the id in
 the config's `manifest.json`, with a section for each addon. Prefs edits that file.
 
-![Addons on the bar offer prefsItems. The Prefs panel shows them. Apply writes the settings file. Each addon reads its section again through reloadSettings() or userSettings, with no restart.](images/yasb3-settings-loop.svg)
+![Addons on the bar offer prefsItems. The Prefs panel shows them. Apply writes the settings file. Each addon reads its section again through prefsReload() or prefsValues, with no restart.](images/yasb3-settings-loop.svg)
 
 1. Addons describe their options as `prefsItems`: Purrlescence brings its flavor, accent and the rest, and Displays
    brings its own.
 2. Prefs (the dots button, `CatelierPrefs`) gathers the entries from every bar and shows them under their headings.
 3. **Apply** writes your changes into each addon's own section of the settings file. A value you never changed stays
    out of the file, so the addon's default applies.
-4. Each addon reads its section again, through its `reloadSettings()` or its `userSettings`, and the bar updates
+4. Each addon reads its section again, through its `prefsReload()` or its `prefsValues`, and the bar updates
    without a restart.
 
-[Prefs' guide for addon authors](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/AUTHORS.md) explains how to
+[Prefs for developers](https://github.com/avodahrwx/yasb-addons-prefs/blob/main/DEVELOPERS.md) explains how to
 make your own theme, layout or widget take part.
 
 ## Where the files are
