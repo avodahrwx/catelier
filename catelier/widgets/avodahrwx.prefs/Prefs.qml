@@ -68,6 +68,7 @@ Item {
         // changes
         property color popupSectionColor: Qt.alpha(theme.colors.text, 0.06)
         // A row's label while it holds a change that Apply will save
+        // The mark beside a setting that holds a change Apply will save. Its label stays in the text color, in bold
         property color popupChangedColor: theme.colors.accent
         // The count of a section's changed rows on its header
         property color badgeColor: theme.colors.accent
@@ -404,8 +405,10 @@ Item {
     function placePopup() {
         const start = mapToGlobal(0, 0)
         const gap = settings.popupGap
-        let px = start.x + (width - panel.width) / 2
-        let py = edge === "bottom" ? start.y - panel.height - gap : start.y + height + gap
+        let px = edge === "left" ? start.x + width + gap
+            : edge === "right" ? start.x - panel.width - gap : start.x + (width - panel.width) / 2
+        let py = edge === "top" ? start.y + height + gap
+            : edge === "bottom" ? start.y - panel.height - gap : start.y + (height - panel.height) / 2
         const screen = root.Screen
         px = Math.max(screen.virtualX + 8, Math.min(px, screen.virtualX + screen.width - panel.width - 8))
         py = Math.max(screen.virtualY + 8,
@@ -839,13 +842,23 @@ Item {
                 Layout.fillWidth: true
                 spacing: 8
 
+                // A change waiting for Apply: a mark in the accent color, which may be too light for text
+                Rectangle {
+                    visible: row.changed
+                    implicitWidth: 3
+                    implicitHeight: label.implicitHeight
+                    radius: 1.5
+                    color: root.settings.popupChangedColor
+                }
+
                 Text {
+                    id: label
+
                     Layout.fillWidth: true
                     text: row.entry.label
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    color: row.changed ? root.settings.popupChangedColor
-                                       : root.settings.popupTextColor
+                    color: root.settings.popupTextColor
                     font: row.changed ? root.settings.popupStrongFont : root.settings.popupFont
                 }
 
@@ -863,6 +876,7 @@ Item {
                     id: toggle
 
                     visible: row.entry.type === "toggle"
+                    Accessible.name: row.entry.label
                     onToggled: root.setValue(row.entry, checked)
 
                     Binding on checked {
@@ -895,6 +909,7 @@ Item {
 
                 Layout.fillWidth: true
                 visible: row.entry.style === "dropdown"
+                Accessible.name: row.entry.label
                 model: row.entry.style === "dropdown" ? row.entry.choices : []
                 textRole: "label"
                 popup.popupType: Popup.Window
@@ -955,6 +970,7 @@ Item {
 
                 Layout.fillWidth: true
                 visible: row.entry.type === "number"
+                Accessible.name: row.entry.label
                 from: row.entry.min
                 to: row.entry.max
                 stepSize: row.entry.step
