@@ -2,7 +2,7 @@
 
 ![The Catelier bar: launcher, workspaces and window pills on the left, the time in the center, and media, metrics, controls, status and power pills on the right](images/catelier.png)
 
-A Catppuccin status bar for [YASB](https://github.com/amnweb/yasb) 3 on Windows. It's compact and orderly, shows a lot of information, and tries to stay out of your way while you work. It's built on the [Catppuccin](https://catppuccin.com/) palettes and works with [komorebi](https://github.com/LGUG2Z/komorebi), [GlazeWM](https://github.com/glzr-io/glazewm), or neither.
+Catelier is a [Catppuccin](https://catppuccin.com/) bar for the [YASB](https://github.com/amnweb/yasb) 3 status bar on Windows: a theme, a layout and the widgets to fill it. It's compact, shows a lot at a glance, and stays out of your way while you work. It works with [komorebi](https://github.com/LGUG2Z/komorebi), [GlazeWM](https://github.com/glzr-io/glazewm), or neither.
 
 It comes in all four flavors (Latte, Frappé, Macchiato and Mocha) with your choice of accent, and you can set its translucency, corners and spacing.
 
@@ -221,12 +221,13 @@ The monitor icon to the left of the volume switches the display layout: Extended
 - [YASB](https://github.com/amnweb/yasb): the status bar for Windows that these addons run on.
 - [yasb-addons](https://github.com/amnweb/yasb-addons): the official collection of YASB addons.
 
-### My Custom Themes & Addons
+### My other YASB projects
 
 - [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
 - [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness, contrast, resolution, refresh rate, HDR, orientation and main display.
 - [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
 - [Tasks](https://github.com/avodahrwx/yasb-addons-tasks): your TickTick or Todoist tasks on the bar.
+- [yasb-uxlint](https://github.com/avodahrwx/yasb-uxlint): renders an addon in other themes, in light and dark mode, on every bar edge and at every display scale, and flags what its users would run into, such as faint text or a popup off the screen.
 
 ## Related
 
@@ -239,6 +240,8 @@ Catelier is the bar in my own desktop setup. These are the projects around it:
 - [starship-p9cat](https://github.com/avodahrwx/starship-p9cat): A Starship prompt in the powerlevel9k style, in Catppuccin colors. It's the prompt in dotfiles-windows, and a port of the CatPow theme from poshcat.omp.
 - [poshcat.omp](https://github.com/avodahrwx/poshcat.omp): Catppuccin themes for Oh My Posh, including CatPow, a powerlevel10k-style theme. It was my prompt before Starship; starship-p9cat carries CatPow over.
 - [zenppuccin](https://github.com/avodahrwx/zenppuccin): A Catppuccin theme for Zen Browser, in all four flavors with your choice of accent and optional translucency.
+
+My other projects are on [my GitHub profile](https://github.com/avodahrwx).
 
 ## Credits
 
