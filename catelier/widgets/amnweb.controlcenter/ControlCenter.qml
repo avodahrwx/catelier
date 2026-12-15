@@ -585,6 +585,7 @@ Item {
     NowPlaying { id: player }
     BatteryMonitor { id: battery }
     PowerSession { id: session }
+    User { id: user }
     Process { id: launcher }
 
     Hotkey {
@@ -687,7 +688,7 @@ Item {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: session.userName.charAt(0).toUpperCase()
+                                text: user.name.charAt(0).toUpperCase()
                                 color: center.settings.popupTextColor
                                 font: center.settings.popupTitleFont
                             }
@@ -708,7 +709,7 @@ Item {
                                 id: avatar
 
                                 anchors.fill: parent
-                                source: session.avatar
+                                source: user.picture
                                 sourceSize: Qt.size(64, 64)
                                 fillMode: Image.PreserveAspectCrop
                             }
@@ -726,7 +727,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: session.userName
+                        text: user.name
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: center.settings.popupTextColor
