@@ -76,6 +76,8 @@ Item {
         // The chevrons of closed and open sections, from Segoe Fluent Icons
         property string chevronClosed: "\ue76c"
         property string chevronOpen: "\ue70d"
+        // The heading's button that closes every section
+        property string collapseAll: "\uf165"
         // A dropdown's list, like YASB's menus. The style would draw it light or dark by Windows' mode instead
         property color dropdownColor: theme.menu.background
         property color dropdownBorderColor: theme.menu.border
@@ -618,13 +620,41 @@ Item {
                 anchors.fill: parent
                 spacing: 0
 
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.margins: root.settings.popupPadding
-                    text: root.settings.title
-                    textFormat: Text.PlainText
-                    color: root.settings.popupTextColor
-                    font: root.settings.popupTitleFont
+                    spacing: 4
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.settings.title
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: root.settings.popupTextColor
+                        font: root.settings.popupTitleFont
+                    }
+
+                    // Closes every section, shown while one is open; a long list of open sections is hard to find
+                    // your way in
+                    ToolButton {
+                        // Each heading, and whether its section is open, the first one open until it's toggled
+                        readonly property var sections: Logic.groupEntries(root.entries)
+                            .map((group, index) => ({ title: group.title,
+                                open: Logic.sectionOpen(PrefsBus.openSections, group.title, index === 0) }))
+                            .filter(section => section.title !== "")
+
+                        visible: sections.some(section => section.open)
+                        text: root.settings.collapseAll
+                        font.family: root.settings.iconFont.family
+                        font.weight: root.settings.iconFont.weight
+                        font.variableAxes: root.settings.iconFont.variableAxes
+                        font.pixelSize: 14
+                        Accessible.name: qsTr("Collapse all")
+                        ToolTip.text: Accessible.name
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 500
+                        onClicked: PrefsBus.setSectionsOpen(sections.map(section => section.title), false)
+                    }
                 }
 
                 Rectangle {
@@ -644,6 +674,26 @@ Item {
                     contentHeight: rows.implicitHeight + 2 * root.settings.popupPadding
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar {}
+
+                    // Tab to a control outside the part of the list that shows scrolls it into view, with room for
+                    // its focus ring
+                    function showFocus() {
+                        const item = list.Window.window?.activeFocusItem ?? null
+                        if (item === null || !rows.contains(rows.mapFromItem(item, 0, 0)))
+                            return
+                        const top = item.mapToItem(list.contentItem, 0, 0).y - 6
+                        const bottom = top + item.height + 12
+                        if (top < list.contentY)
+                            list.contentY = Math.max(0, top)
+                        else if (bottom > list.contentY + list.height)
+                            list.contentY = Math.min(Math.max(0, list.contentHeight - list.height),
+                                                     bottom - list.height)
+                    }
+
+                    Connections {
+                        target: list.Window.window
+                        function onActiveFocusItemChanged() { list.showFocus() }
+                    }
 
                     ColumnLayout {
                         id: rows
@@ -862,11 +912,12 @@ Item {
                     font: row.changed ? root.settings.popupStrongFont : root.settings.popupFont
                 }
 
-                // The chosen swatch's name, or a number's value
+                // The chosen swatch's name, or a slider's value; a number box shows its own
                 Text {
                     visible: text !== ""
                     text: row.entry.style === "swatches" ? Logic.choiceLabel(row.entry, row.value)
-                        : row.entry.type === "number" ? Logic.numberText(row.entry, row.value) : ""
+                        : row.entry.type === "number" && row.numberControl !== "box"
+                            ? Logic.numberText(row.entry, row.value) : ""
                     textFormat: Text.PlainText
                     color: root.settings.popupSecondaryTextColor
                     font: root.settings.popupFont
@@ -981,21 +1032,79 @@ Item {
                 }
             }
 
+            // A number with few steps is a slider, with a mark at each step only for up to 20; with many, a box to type
+            // in, as a slider can't land on one of thousands of values
+            readonly property string numberControl: row.entry.type === "number" ? Logic.numberControl(row.entry) : ""
+
+            // A number's keys, the same on a slider and in a box: an arrow moves one step, Shift with an arrow or Page
+            // Up and Page Down ten, and Home and End go to the ends
+            function numberKey(event: var) {
+                const next = Logic.numberKeyValue(row.entry, row.value, event.key,
+                                                  (event.modifiers & Qt.ShiftModifier) !== 0)
+                if (next === null)
+                    return
+                root.setValue(row.entry, next)
+                // The box doesn't follow the value while it has the keyboard, so it shows the new one itself
+                if (row.numberControl === "box")
+                    numberBox.value = Math.round((next - row.entry.min) / row.entry.step)
+                event.accepted = true
+            }
+
             Slider {
                 id: slider
 
                 Layout.fillWidth: true
-                visible: row.entry.type === "number"
+                visible: row.numberControl === "ticks" || row.numberControl === "slider"
                 Accessible.name: row.entry.label
-                from: row.entry.min
-                to: row.entry.max
-                stepSize: row.entry.step
+                from: row.entry.type === "number" ? row.entry.min : 0
+                to: row.entry.type === "number" ? row.entry.max : 1
+                // The style draws two marks for every step, so only a slider with marks gets one; the rest snap
+                // through snapNumber, and the arrow keys move by the setting's step
+                stepSize: row.numberControl === "ticks" ? row.entry.step : 0
                 snapMode: Slider.SnapAlways
                 onMoved: root.setValue(row.entry, Logic.snapNumber(row.entry, value))
+                Keys.onPressed: event => row.numberKey(event)
 
+                // While dragged, the slider keeps where it is, not the value it had before this was first bound
                 Binding on value {
                     when: !slider.pressed
                     value: row.entry.type === "number" ? row.value : 0
+                    restoreMode: Binding.RestoreNone
+                }
+            }
+
+            // The box counts steps from min, so a step that isn't a whole number still counts in whole steps
+            SpinBox {
+                id: numberBox
+
+                Layout.fillWidth: true
+                visible: row.numberControl === "box"
+                Accessible.name: row.entry.label
+                editable: true
+                font: root.settings.popupFont
+                from: 0
+                to: row.numberControl === "box" ? Math.round((row.entry.max - row.entry.min) / row.entry.step) : 0
+                // The value with its unit, as a slider shows beside its label
+                textFromValue: (steps, locale) => row.numberControl === "box"
+                    ? Logic.numberText(row.entry, Logic.snapNumber(row.entry, row.entry.min + steps * row.entry.step)) : ""
+                valueFromText: (text, locale) => {
+                    const typed = Number(String(text).replace(/[^0-9.\-]/g, ""))
+                    return isFinite(typed) && String(text).trim() !== ""
+                        ? Math.round((Logic.snapNumber(row.entry, typed) - row.entry.min) / row.entry.step) : numberBox.value
+                }
+                onValueModified: root.setValue(row.entry, Logic.snapNumber(row.entry, row.entry.min + value * row.entry.step))
+                // Escape puts typing away without closing the panel, while the box has the keyboard
+                Keys.onShortcutOverride: event => event.accepted = event.key === Qt.Key_Escape && numberBox.activeFocus
+                    && numberBox.contentItem.text !== numberBox.textFromValue(numberBox.value, numberBox.locale)
+                Keys.onEscapePressed: numberBox.contentItem.text = numberBox.textFromValue(numberBox.value, numberBox.locale)
+                Keys.onPressed: event => row.numberKey(event)
+
+                // While it has the keyboard, the box keeps what it shows, not the value it had before this was first
+                // bound, which was the minimum
+                Binding on value {
+                    when: !numberBox.activeFocus || !numberBox.contentItem.activeFocus
+                    value: row.numberControl === "box" ? Math.round((row.value - row.entry.min) / row.entry.step) : 0
+                    restoreMode: Binding.RestoreNone
                 }
             }
 

@@ -127,19 +127,7 @@ A widget that opens a popup or menu when you click it shows a soft highlight whi
 
 The copies of YASB's widgets that Catelier styles are in `widgets\<Name>\<Name>.qml`; change any option there. For any other YASB widget, `yasbc addons install <Name>` gives you a copy to change. [How Catelier fits together](docs/how-it-fits-together.md#where-a-change-goes) has a table of where each kind of change goes.
 
-An addon widget's options are in its own file, which an update replaces. To keep yours, make a widget of your own that wraps it, the way `widgets\CatelierControls` wraps amnweb's Control Center. For the drives widget, save this as `widgets\MyDrives\MyDrives.qml` and put `MyDrives` in config.yaml in place of `CatelierDrives`. Keep the `textColor` line so the drive stays as dim as the other metrics:
-
-```qml
-import "../avodahrwx.drives" as Addon
-
-Addon.Drives {
-    settings {
-        textColor: theme.colors.textTertiary
-        barVolume: "D"
-        usedWarn: 85
-    }
-}
-```
+An addon widget's options are in its own file, which an update replaces. To keep yours, make a widget of your own that wraps it, the way `widgets\CatelierControls` wraps amnweb's Control Center. Addons that support Prefs, such as Drives and Displays, need none of this: their options are in the Prefs panel.
 
 ## Window managers
 
@@ -201,7 +189,7 @@ For temperatures, life left, spare area, hours on and data written, run [LibreHa
 | NVMe spare area | Less than 10 points above the drive's threshold | At or below it |
 | Volume used | At or above 90% | At or above 95% |
 
-Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit is an option you can change, as in [Changing a widget's options](#changing-a-widgets-options). Drives is its own addon, made in [yasb-addons-drives](https://github.com/avodahrwx/yasb-addons-drives).
+Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit, and which drive the bar shows, is a setting in the [Prefs](#prefs) panel. Drives is its own addon, made in [yasb-addons-drives](https://github.com/avodahrwx/yasb-addons-drives).
 
 ## Tasks
 
