@@ -97,7 +97,7 @@ A widget name in `config.yaml` finds the first match: a folder in `widgets`, the
 | --- | --- | --- | --- | --- |
 | Copy of a built-in | The built-in's name, such as `Clock` | `Clock { settings { … } }` from `Yasb.Widgets` | `yasbc addons install Clock`; updated with `yasbc addons update` | Clock, Cpu, Volume, Media, Systray and more |
 | Widget addon | An id, `login.name`, with a `manifest.json` | Its own widget | `yasbc addons install ID` or a GitHub link; an update replaces the folder | avodahrwx.komorebi, .glazewm, .drives, .displays, .prefs and .tasks; amnweb.controlcenter |
-| Your own widget | Any `Name\Name.qml` | Anything, often another widget as its base | You | ClockDate (a second Clock), CatelierPrefs (Prefs with Catelier's title), CatelierControls |
+| Your own widget | Any `Name\Name.qml` | Anything, often another widget as its base | You | ClockDate (a second Clock), CatelierPrefs (Prefs with Catelier's title), CatelierControls, CatelierDrives and CatelierDisplays (the addons at Catelier's levels) |
 | Shared files | `lib\`, beside `widgets` | Components that widgets import | You | `lib\CatelierTooltip.qml`, imported as `"../../lib"` |
 
 Catelier's copies change more than options. They add a tooltip and `readonly property bool hoverHighlight: true`,

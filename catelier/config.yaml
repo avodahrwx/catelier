@@ -43,17 +43,16 @@ bars:
         - Memory
         - Cpu
         - Gpu
-        - avodahrwx.drives
+        - CatelierDrives
         - NetworkTraffic
       controls:
         - Systray
         - Bluetooth
         - Network
-        - avodahrwx.displays
+        - CatelierDisplays
         - Volume
         - CatelierControls
       status:
-        - avodahrwx.tasks
         - Updates
         - Github
         - Notifications

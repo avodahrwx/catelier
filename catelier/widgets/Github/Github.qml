@@ -2,8 +2,9 @@ import QtQuick
 import Yasb.Widgets
 import "../../lib"
 
-// YASB's GitHub, shown only while there are notifications. Its badge was a fixed red; here it's peach, Catelier's
-// "waiting for you". Its tooltip is what the built-in announces for the bar, with the unread count
+// YASB's GitHub, always on the bar at Catelier's second level. Its badge was a fixed red; here it's a peach dot,
+// Catelier's "waiting for you", as on Notifications and Updates. Its tooltip is what the built-in announces for the
+// bar, with the unread count
 Github {
     id: github
 
@@ -11,7 +12,7 @@ Github {
     readonly property bool hoverHighlight: true
 
     settings {
-        hideEmpty: true
+        hideEmpty: false
         textColor: theme.colors.textSecondary
         badgeColor: theme.colors.warning
         unreadColor: theme.colors.accent

@@ -14,6 +14,11 @@ Gpu {
         temperatureColor: theme.colors.warning
     }
 
+    // 9% takes the room of 10%, so the metrics after it don't shift
+    FigurePadding {
+        widget: gpu
+    }
+
     CatelierTooltip {
         bar: gpu.bar
         // A card without a temperature sensor reports 0, so the temperature is left out then, as in YASB's popup

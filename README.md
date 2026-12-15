@@ -127,13 +127,14 @@ A widget that opens a popup or menu when you click it shows a soft highlight whi
 
 The copies of YASB's widgets that Catelier styles are in `widgets\<Name>\<Name>.qml`; change any option there. For any other YASB widget, `yasbc addons install <Name>` gives you a copy to change. [How Catelier fits together](docs/how-it-fits-together.md#where-a-change-goes) has a table of where each kind of change goes.
 
-An addon widget's options are in its own file, which an update replaces. To keep yours, make a widget of your own that wraps it, the way `widgets\CatelierControls` wraps amnweb's Control Center. For the drives widget, save this as `widgets\MyDrives\MyDrives.qml` and put `MyDrives` in config.yaml in its place:
+An addon widget's options are in its own file, which an update replaces. To keep yours, make a widget of your own that wraps it, the way `widgets\CatelierControls` wraps amnweb's Control Center. For the drives widget, save this as `widgets\MyDrives\MyDrives.qml` and put `MyDrives` in config.yaml in place of `CatelierDrives`. Keep the `textColor` line so the drive stays as dim as the other metrics:
 
 ```qml
 import "../avodahrwx.drives" as Addon
 
 Addon.Drives {
     settings {
+        textColor: theme.colors.textTertiary
         barVolume: "D"
         usedWarn: 85
     }

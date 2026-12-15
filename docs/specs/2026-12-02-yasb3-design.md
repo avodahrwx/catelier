@@ -359,13 +359,16 @@ theme values, never hex colors, so they follow the flavor and accent.
 | ClockDate (a second Clock) | 2 | `format: "yyyy-MM-dd"`, `alternateFormat: "ddd d MMM"` (right click), 12 px; opens the same calendar |
 | Media | 2 | `activeColor` (hard-coded green) → accent |
 | AudioVisualizer | 3 | `color` → `textTertiary` |
-| Memory, Cpu | 3 | Label and icon in `textTertiary`, tabular figures, graphs in accent |
+| Memory, Cpu | 3 | Label and icon in `textTertiary`, tabular figures, graphs in accent; a one-digit number is padded with a figure space (`lib/FigurePadding.qml`), so the widgets after it don't shift |
 | Gpu | 3 | As above; `temperatureColor` (hard-coded orange) → warning |
 | NetworkTraffic | 3 | `downColor`, `upColor`, `internetColor` (hard-coded) → sky, mauve, green; `tabColor`, `tabBorderColor`, `detailColor`, `detailBorderColor` (hard-coded) → `card`, `cardBorder` |
 | Systray, Network, Bluetooth, Volume | 2 | Icons in `textSecondary`; a hairline (overlay0 at 35%) between the tray and Network, as in YASB 2 |
+| Bluetooth | 2 | Also `connectedColor` (accent) → `textSecondary`, so it doesn't change color with its state, as the other controls don't. Segoe Fluent Icons has no connected glyph |
+| Drives (`CatelierDrives`) | 3 | Wraps `avodahrwx.drives` with `textColor` → `textTertiary`; warning and critical readings keep their colors |
+| Displays (`CatelierDisplays`) | 2 | Wraps `avodahrwx.displays` with `textColor` (`text` in the addon) → `textSecondary` |
 | amnweb.controlcenter | 2 | Sliders icon (U+E9E9) in `textSecondary`; check its popup for hard-coded colors |
-| Github | 2 | `hideEmpty: true`; `badgeColor` (hard-coded) → warning, as in YASB 2; `unreadColor` (hard-coded) → accent |
-| Updates | 2 | `hideWhenNone: true`, warning color when updates wait |
+| Github | 2 | `hideEmpty: false`, always shown; `badgeColor` (hard-coded) → warning, the same dot as Notifications; `unreadColor` (hard-coded) → accent |
+| Updates | 2 | `hideWhenNone: true`; a warning-colored dot on the icon while updates wait, placed as Notifications places its dot |
 | Notifications | 2 | `badgeColor` (hard-coded red) → warning |
 | WindowsDesktops | 1 | Only when it's in the `wm` slot; colors as the workspace widgets |
 | PowerMenu | | Icon in `critical`. Its full-screen menu stays white over the darkened screen, as YASB intends |
