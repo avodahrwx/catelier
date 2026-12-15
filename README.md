@@ -70,7 +70,6 @@ To use only part of Catelier with your own bar, install that part instead:
 | The komorebi widget | `yasbc addons install avodahrwx.komorebi` | Add `avodahrwx.komorebi` to a bar |
 | The GlazeWM widget | `yasbc addons install avodahrwx.glazewm` | Add `avodahrwx.glazewm` to a bar |
 | The drives widget | `yasbc addons install avodahrwx.drives` | Add `avodahrwx.drives` to a bar |
-| The tasks widget | `yasbc addons install https://github.com/avodahrwx/yasb-addons-tasks` | Add `avodahrwx.tasks` to a bar |
 | The Prefs widget | `yasbc addons install https://github.com/avodahrwx/yasb-addons-prefs` | Make a settings copy that lists your entries, as in [Prefs](#prefs) |
 
 ## Settings
@@ -191,10 +190,6 @@ For temperatures, life left, spare area, hours on and data written, run [LibreHa
 
 Hours on and data written are shown but never warn, since age alone doesn't mean a drive is failing. Each limit, and which drive the bar shows, is a setting in the [Prefs](#prefs) panel. Drives is its own addon, made in [yasb-addons-drives](https://github.com/avodahrwx/yasb-addons-drives).
 
-## Tasks
-
-The tasks widget shows what's due from TickTick or Todoist: a badge on the checklist counts what's overdue or due today, and its popup lists your tasks to tick off under a field for jotting new ones. New tasks go to your Inbox with no date, to sort later. It needs your service's API token in YASB's `.env` file, as `TICKTICK_TOKEN` or `TODOIST_TOKEN`; the [Tasks README](https://github.com/avodahrwx/yasb-addons-tasks#add-your-token) says where to find it. Choose the service, a project and the rest in Prefs. Tasks is its own addon, made in [yasb-addons-tasks](https://github.com/avodahrwx/yasb-addons-tasks).
-
 ## Prefs
 
 Prefs is the dots button at the right end of the bar. It opens a short list of settings for your theme, layout and widgets together, all kept in one file for the whole config, `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs\avodahrwx.catelier.json`, which updates never touch. **Apply** saves the file and has the addons on each bar read their settings again; closing with changes not applied asks whether to apply or discard them.
@@ -215,7 +210,6 @@ The monitor icon to the left of the volume switches the display layout: Extended
 - [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
 - [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness, contrast, resolution, refresh rate, HDR, orientation and main display.
 - [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
-- [Tasks](https://github.com/avodahrwx/yasb-addons-tasks): your TickTick or Todoist tasks on the bar.
 - [yasb-uxlint](https://github.com/avodahrwx/yasb-uxlint): renders an addon in other themes, in light and dark mode, on every bar edge and at every display scale, and flags what its users would run into, such as faint text or a popup off the screen.
 
 ## Related
