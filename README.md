@@ -1,144 +1,91 @@
 # Catelier
 
-![The Catelier bar: launcher and window manager pills on the left, the clock in the center, and media, metrics, controls, status and power pills on the right](images/catelier.png)
+![The Catelier bar: launcher, workspaces and window pills on the left, the time in the center, and media, metrics, controls, status and power pills on the right](.github/media/full/bar-primary-full.png)
 
-A quiet command center for [YASB](https://github.com/amnweb/yasb) (Yet Another Status Bar) on Windows: compact, orderly and information-rich, with enough restraint to stay out of your way while you work. It's built on the [Catppuccin](https://catppuccin.com/) palettes and set up for the [komorebi](https://github.com/LGUG2Z/komorebi) tiling window manager. It also styles [GlazeWM](https://github.com/glzr-io/glazewm), if you prefer that.
+Catelier is a [Catppuccin](https://catppuccin.com/) bar for [YASB](https://github.com/amnweb/yasb) 3 on Windows: a theme, a layout and the widgets to fill it. It's compact, shows a lot at a glance, and stays out of your way while you work. It comes in all four flavors with your choice of accent, and works with [komorebi](https://github.com/LGUG2Z/komorebi), [GlazeWM](https://github.com/glzr-io/glazewm), or neither.
 
-It comes in all four flavors (Latte, Frappé, Macchiato and Mocha) with your choice of accent color, and optional translucency.
+For YASB 2, use the [yasb2 branch](https://github.com/avodahrwx/catelier/tree/yasb2). YASB 3 can't read YASB 2 configs.
 
-![A desktop with Catelier's bar along the top, a code editor and a terminal tiled below it, and the media popup open](images/desktop.png)
-
-The name is Catppuccin plus *atelier*, French for an artist's studio. This is not an official Catppuccin port.
+The name is Catppuccin plus *atelier*, French for an artist's studio. The Taboret layout is the stand that holds the tools, and the Purrlescence theme is the finish. This is not an official Catppuccin port.
 
 ## Design
 
-Important information is brighter and heavier so it catches your eye; everything else is quieter and recedes. Related information and controls sit together, so the bar is quick to scan.
+The bar should be quick to scan and easy to ignore.
 
-- **A floating top bar of pills.** Widgets are grouped into rounded pills: launcher, window manager, active window, clock, media, system metrics, controls, status and power.
-- **Three levels of emphasis.** The time, focused workspace and active window title use the brightest text. Media, controls and status icons are a step dimmer. Metrics are dimmest, so they're there when you look and quiet when you don't.
-- **Color means state.** The accent color (mauve by default) marks focus, peach marks something waiting for you (GitHub notifications), and red marks a critical reading or the power button. Everything else is neutral.
-- **Nothing on the bar changes width.** Numbers use a monospace font with fixed minimum widths, and details open in popups instead of swapping labels.
-- **One look for every popup.** Calendar, CPU, memory, GPU, network, disk, drive health, Wi-Fi, Bluetooth, volume, media, control center, GitHub, system tray and power menu all share the same surfaces, spacing and buttons.
+Widgets sit in rounded pills: launcher, window manager, active window, time, media, metrics, controls, status and power. Related things share a pill, and a pill with nothing to show disappears. The time stays pinned to the middle of the screen.
+
+Text and icons come in three levels of emphasis. The time, focused workspace and window title are brightest. Media, controls and status icons are a step dimmer, and metrics are dimmest, since you read them only when you look for them. An icon keeps its level whatever its state.
+
+Color is kept for a few meanings. The accent marks focus. Peach means something is waiting for you, as a dot on notifications, updates and GitHub, or as the binding mode's text. Red is for a critical reading and the power button. Everything else is neutral.
+
+Numbers use tabular figures and keep their width as they change, so the icons beside them don't move.
+
+Every widget uses the mouse the same way. Left click opens its popup, right click runs its one quick action (muting the volume, say), the scroll wheel changes its value, and middle click does something extra on the few widgets that have it. Anything you can click lights up under the pointer, and every widget but the audio visualizer has a tooltip.
+
+The primary monitor gets the full bar. Other monitors get a slim one with the launcher, workspaces, window and time.
 
 <p>
-  <img src="images/ccal.png" height="200" alt="The calendar popup: the day and date on the left, the month grid on the right with today in mauve">
-  <img src="images/ccpu.png" height="200" alt="The CPU popup: a usage graph above four stat cards for usage, frequency, cores and max frequency">
-  <img src="images/cctrl.png" height="200" alt="The control center: quick action buttons, volume, microphone and brightness sliders, and power plan and mode">
+  <img src=".github/media/drives.png" height="300" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
+  <img src=".github/media/displays.png" height="300" alt="The Displays popup: layout tiles for Extended, Mirrored and each monitor alone, and each monitor's brightness and display settings">
+  <img src=".github/media/prefs.png" height="300" alt="The Prefs panel: flavor, accent and translucency, the bar's corners, density and border, and collapsed sections for Displays and Drives">
+  <img src=".github/media/control-center.png" height="300" alt="The control center: quick settings, volume and brightness sliders, and the power plan">
 </p>
-
-**Latte is adjusted for contrast.** Catppuccin's dim grays are too faint on a light background, so in Latte the bar and popups use the lightest shades and each text level is one step darker. Colors still come only from the Catppuccin palette.
-
-On the primary monitor you get the full bar. Other monitors get a slim bar with the launcher, workspaces, active window and clock.
-
-## Requirements
-
-- [YASB](https://github.com/amnweb/yasb) 2.0.7 or later
-- [komorebi](https://github.com/LGUG2Z/komorebi) for the workspace, layout and stack widgets. Without it they hide themselves and the rest of the bar still works. To use [GlazeWM](https://github.com/glzr-io/glazewm) instead, see [Using GlazeWM](#using-glazewm).
-- [JetBrainsMono Nerd Font](https://www.nerdfonts.com/font-downloads) for the icons and numbers. YASB doesn't install it. Download it from the [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip) and install the fonts in the zip, or use `winget install DEVCOM.JetBrainsMonoNerdFont`. The install script offers to install it for you. Without it, icons show as boxes.
-- Other fonts come with Windows 11 (Segoe UI Variable, Segoe Fluent Icons and Cascadia Mono). If you have [Inter](https://rsms.me/inter/), text uses it; otherwise it falls back to Segoe UI Variable.
-- Optional: [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) for the drive health widget. See [Drive health](#drive-health).
 
 ## Install
 
-Run this in PowerShell to install the default, Mocha with a mauve accent and a solid bar:
+You need YASB 3.0 or later. [Inter](https://rsms.me/inter/) is optional; without it the bar uses Segoe UI Variable.
+
+Open **YASB Addons** from YASB's tray menu, then **Browse**, **Configs**, **Catelier**, and **Install**. Or run:
 
 ```powershell
-irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1 | iex
+yasbc addons install avodahrwx.catelier
 ```
 
-To choose a flavor, accent or translucency, pass `-Flavor`, `-Accent` or `-Translucency`:
+This replaces your config folder. YASB saves the old one first, as a ZIP in `%USERPROFILE%\.config\yasb-backups`.
 
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/simsrw73/catelier/main/install.ps1))) -Flavor macchiato -Accent mauve -Translucency medium
+## Make it yours
+
+Start with Prefs, the dots button at the right end of the bar. It holds the flavor, accent, translucency, corners, spacing and border, and the settings of widgets that support it, such as [Drives](https://github.com/avodahrwx/yasb-addons-drives) and [Displays](https://github.com/avodahrwx/yasb-addons-displays). Your choices are saved in `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs`, where updates never touch them.
+
+To rearrange the bar, edit `config.yaml`. Each pill lists its widgets by name, so you can move a widget to another pill or delete it. The `wm` pill holds `avodahrwx.komorebi`; on both bars, put `avodahrwx.glazewm` there for GlazeWM, or `WindowsDesktops` for neither. The komorebi and GlazeWM widgets hide themselves when their window manager isn't running. I use komorebi, so the GlazeWM widget hasn't been tested with GlazeWM running; expect rough edges.
+
+To change a widget's options, wrap it in a widget of your own that overrides only what you change. Updating Catelier replaces its files but leaves yours alone. To give the launcher a hotkey, for example, save this as `widgets\MyLaunchpad\MyLaunchpad.qml` and put `MyLaunchpad` in place of `Launchpad` in `config.yaml`:
+
+```qml
+import "../Launchpad" as Catelier
+
+Catelier.Launchpad {
+    settings {
+        hotkey: "win+a"
+    }
+}
 ```
 
-- `-Flavor`: `latte`, `frappe`, `macchiato` or `mocha` (default)
-- `-Accent`: any of the 14 Catppuccin accents: `rosewater`, `flamingo`, `pink`, `mauve`, `red`, `maroon`, `peach`, `yellow`, `green`, `teal`, `sky`, `sapphire`, `blue` or `lavender`. Without it you get mauve. In Latte, lavender is too pale to read well, so pick a darker accent there.
-- `-Translucency`: `off` (default), `subtle`, `medium` or `strong`. How much of the blurred desktop shows through the bar. See [Translucency](#translucency).
+The same works for any widget in the `widgets` folder, including the komorebi and GlazeWM widgets, whose options are listed at the top of their QML files.
 
-The script copies `config.yaml`, `styles.css` and the `flavors` folder into your YASB config folder (`%YASB_CONFIG_HOME%`, or `%USERPROFILE%\.config\yasb` if that isn't set). It backs up your existing `config.yaml` and `styles.css` first, as `config.yaml.<timestamp>.bak` and `styles.css.<timestamp>.bak`. Run it again any time to switch flavor, accent or translucency.
+YASB's docs cover the rest: [configuration](https://docs.yasb.dev/preview/configuration), [widgets and their options](https://docs.yasb.dev/preview/widgets), [themes](https://docs.yasb.dev/preview/themes), [layouts](https://docs.yasb.dev/preview/layouts) and [writing your own widgets](https://docs.yasb.dev/preview/writing-widgets). [How Catelier fits together](docs/how-it-fits-together.md) shows how Catelier uses those pieces.
 
-If JetBrainsMono Nerd Font isn't installed, the script asks whether to install it with winget. Windows then asks for administrator approval, because the font installs for all users. Pass `-InstallFont` to install it without the question. Restart YASB afterwards so it picks up the font.
+## My other YASB projects
 
-To keep your own `config.yaml` and only take the styles, clone the repository and run:
-
-```powershell
-.\install.ps1 -StylesOnly
-```
-
-Only the widgets in Catelier's config are styled, so you may need to adjust class names in your own config.
-
-To install by hand, copy `config.yaml`, `styles.css` and the `flavors` folder into your YASB config folder and restart YASB.
-
-## Customize
-
-### Flavor and accent by hand
-
-The installer does this for you. To do it yourself:
-
-1. In `styles.css`, change the file name in `@import "flavors/mocha.css";` to `latte.css`, `frappe.css` or `macchiato.css`.
-2. In `config.yaml`, a few popup colors are written as Mocha hex values. Replace each with the same color from your flavor's file in `flavors/`: `#313244` is `surface0`, `#9399b2` is `overlay2` (use `subtext0` in Latte) and `#fab387` is `peach`. For Latte, also change every `dark_mode: true` to `dark_mode: false`.
-3. For a different accent, change both `--accent` lines near the top of `styles.css`, for example to `var(--blue)` and `var(--blue-rgb)`. `var(--flavor-accent)` and `var(--flavor-accent-rgb)` give the flavor's default.
-
-### Using GlazeWM
-
-The config uses komorebi, and `styles.css` also styles YASB's GlazeWM widgets: workspaces, tiling direction and binding mode. To switch, replace the komorebi widgets in `config.yaml` with the GlazeWM ones. [docs/glazewm.md](docs/glazewm.md) has the exact changes, ready to paste. To update Catelier later without undoing the swap, run the installer with `-StylesOnly`, which leaves your `config.yaml` alone.
-
-### Translucency
-
-With translucency on, the blurred desktop shows through the bar. The pills keep more of their color than the bar, so the text on them stays readable over a bright wallpaper. Popups stay nearly solid.
-
-The installer's `-Translucency` option sets two numbers near the top of `styles.css`. To set them yourself:
-
-| Level | `--bar-glass` | `--pill-glass` |
-| --- | --- | --- |
-| Off (default) | 1 | 1 |
-| Subtle | 0.6 | 0.8 |
-| Medium | 0.4 | 0.7 |
-| Strong | 0.2 | 0.6 |
-
-It needs **Transparency effects** turned on in Windows **Settings → Personalization → Colors**, and `blur_effect` enabled for the bar in `config.yaml`, as it is in Catelier's config. Without the blur, the desktop shows through sharp, which makes the bar harder to read.
-
-### Fonts
-
-Change `--font-text`, `--font-mono` and `--font-icon` at the top of `styles.css`. Each is a list, and YASB uses the first font in it that's installed.
-
-### Drive health
-
-The drive health widget reads SSD health and drive temperatures from LibreHardwareMonitor. Without it, the widget shows `--`. To set it up:
-
-1. Run LibreHardwareMonitor as administrator, and turn on **Options → Remote Web Server → Run**.
-2. Open <http://localhost:8085/data.json> and find the `SensorId` values for your drives, such as `/nvme/0/temperature/0`. Each sensor in `data.json` has a `Text` name, so look for the health or life value and the temperatures.
-3. In `config.yaml`, under `ssd_health`, set `sensor_id` to the sensor shown on the bar, and edit the `sensors` list for the popup. The sensor IDs in the theme are placeholders.
-
-If you don't want the widget, remove `"ssd_health"` from the `metrics` group in `config.yaml`.
-
-### Other widgets
-
-- **Disk:** the disk widget shows drive `C`. To list more drives in its popup, add them to `volume_labels` under the `disk` widget, for example `["C", "D"]`.
-- **GitHub:** the GitHub widget signs in with OAuth the first time you open it. It's hidden until you have unread notifications.
-
-## More for YASB
-
-- [YASB](https://github.com/amnweb/yasb): the status bar for Windows that these addons run on.
-- [yasb-addons](https://github.com/amnweb/yasb-addons): the official collection of YASB addons.
-
-### My Custom Themes & Addons
-
-- [Catelier](https://github.com/avodahrwx/catelier): a Catppuccin bar for YASB 3, with its Purrlescence theme, Taboret layout and widgets for komorebi and GlazeWM. It comes with Prefs, Displays and Drives.
-- [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file that updates never touch.
+- [Prefs](https://github.com/avodahrwx/yasb-addons-prefs): one settings panel for your theme, layout and widgets, kept in a file updates never touch.
+- [Displays](https://github.com/avodahrwx/yasb-addons-displays): switch between Extended, Mirrored and one monitor alone, and set each monitor's brightness, resolution and HDR.
 - [Drives](https://github.com/avodahrwx/yasb-addons-drives): how full your drives are and how healthy each disk is.
+- [yasb-uxlint](https://github.com/avodahrwx/yasb-uxlint): renders an addon in other themes, light and dark, on every bar edge and display scale, and flags what its users would run into.
 
 ## Related
 
-- **[dotfiles-windows](https://github.com/simsrw73/dotfiles-windows)**: My whole Windows setup, managed with chezmoi: `~/.config`, the PowerShell profile, apps, keys and secrets. The other projects here are either used by it or published from it.
-- **[w11dwm-config](https://github.com/simsrw73/w11dwm-config)**: The keyboard-driven tiling desktop (komorebi, AutoHotkey, yasb, Flow Launcher, wpm), copied out of dotfiles-windows to share and discuss. Its key bindings, app launcher and window switcher are built on Legend.ahk.
-- **[Legend.ahk](https://github.com/simsrw73/Legend.ahk)**: An AutoHotkey v2 library: an Alt+/ overlay of the shortcuts for the app you're in, which-key style chord menus, pickers and a window switcher. It runs the keys in w11dwm-config and dotfiles-windows.
-- **[DotForge](https://github.com/simsrw73/DotForge)**: A PowerShell module that installs and configures command-line tools: XDG paths, fzf pickers, completions, shell hooks. The PowerShell profile in dotfiles-windows loads it, and it sets up Starship to read the starship-p9cat config.
-- **[starship-p9cat](https://github.com/simsrw73/starship-p9cat)**: A Starship prompt in the powerlevel9k style, in Catppuccin colors. It's the prompt in dotfiles-windows, and a port of the CatPow theme from poshcat.omp.
-- **[poshcat.omp](https://github.com/simsrw73/poshcat.omp)**: Catppuccin themes for Oh My Posh, including CatPow, a powerlevel10k-style theme. It was my prompt before Starship; starship-p9cat carries CatPow over.
-- **[zenppuccin](https://github.com/simsrw73/zenppuccin)**: A Catppuccin theme for Zen Browser, in all four flavors with your choice of accent and optional translucency.
+Catelier is the bar in my own desktop setup. These are the projects around it:
+
+- [dotfiles-windows](https://github.com/avodahrwx/dotfiles-windows): My whole Windows setup, managed with chezmoi: `~/.config`, the PowerShell profile, apps, keys and secrets. The other projects here are either used by it or published from it.
+- [w11dwm-config](https://github.com/avodahrwx/w11dwm-config): The keyboard-driven tiling desktop (komorebi, AutoHotkey, yasb, Flow Launcher, wpm), copied out of dotfiles-windows to share and discuss. Its key bindings, app launcher and window switcher are built on Legend.ahk.
+- [Legend.ahk](https://github.com/avodahrwx/Legend.ahk): An AutoHotkey v2 library: an Alt+/ overlay of the shortcuts for the app you're in, which-key style chord menus, pickers and a window switcher. It runs the keys in w11dwm-config and dotfiles-windows.
+- [DotForge](https://github.com/avodahrwx/DotForge): A PowerShell module that installs and configures command-line tools: XDG paths, fzf pickers, completions, shell hooks. The PowerShell profile in dotfiles-windows loads it, and it sets up Starship to read the starship-p9cat config.
+- [starship-p9cat](https://github.com/avodahrwx/starship-p9cat): A Starship prompt in the powerlevel9k style, in Catppuccin colors. It's the prompt in dotfiles-windows, and a port of the CatPow theme from poshcat.omp.
+- [poshcat.omp](https://github.com/avodahrwx/poshcat.omp): Catppuccin themes for Oh My Posh, including CatPow, a powerlevel10k-style theme. It was my prompt before Starship; starship-p9cat carries CatPow over.
+- [zenppuccin](https://github.com/avodahrwx/zenppuccin): A Catppuccin theme for Zen Browser, in all four flavors with your choice of accent and optional translucency.
+
+My other projects are on [my GitHub profile](https://github.com/avodahrwx).
 
 ## Credits
 
-Colors are from [Catppuccin](https://github.com/catppuccin/catppuccin), which is MIT-licensed. See [LICENSE](LICENSE).
+Colors are from [Catppuccin](https://github.com/catppuccin/catppuccin), which is MIT-licensed. The control center is amnweb's [Control Center](https://github.com/amnweb/yasb-addons) addon, MIT-licensed; its license is in `catelier\widgets\amnweb.controlcenter`. See [LICENSE](LICENSE).
