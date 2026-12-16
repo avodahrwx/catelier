@@ -3,8 +3,10 @@
     Builds the ZIP files for yasb-addons in dist\.
 
 .DESCRIPTION
-    One ZIP for each addon: the config (the whole catelier folder), the theme, the layout and the three widgets. Each
-    holds its files at the top, as yasb-addons expects. Only files Git tracks go in, because the catelier folder is
+    The ZIP for yasb-addons: Catelier, the whole catelier folder, with its files at the top, as yasb-addons expects.
+    Catelier is submitted as one config. Prefs, Displays and Drives are submitted from their own repositories, and the
+    theme, layout and window manager widgets aren't submitted on their own (Purrlescence couldn't be yet: a theme
+    there may hold only its QML file and manifest, and it has PrefsReader.qml). Only files Git tracks go in, because the catelier folder is
     also the live config and holds logs, keys and other local files. Files or folders whose names start with a dot,
     and YASB's logs, are left out too. The build stops if a tracked file in an addon's folder is modified, so a dirty
     working copy can't ship: commit first. Run the tests first: node --test
@@ -33,14 +35,7 @@ $config = Join-Path $repo 'catelier'
 $dist = Join-Path $repo 'dist'
 
 $addons = [ordered]@{
-    'avodahrwx.catelier'     = $config
-    'avodahrwx.purrlescence' = Join-Path $config 'themes\avodahrwx.purrlescence'
-    'avodahrwx.taboret'      = Join-Path $config 'layouts\avodahrwx.taboret'
-    'avodahrwx.komorebi'     = Join-Path $config 'widgets\avodahrwx.komorebi'
-    'avodahrwx.glazewm'      = Join-Path $config 'widgets\avodahrwx.glazewm'
-    'avodahrwx.drives'       = Join-Path $config 'widgets\avodahrwx.drives'
-    'avodahrwx.prefs'        = Join-Path $config 'widgets\avodahrwx.prefs'
-    'avodahrwx.displays'     = Join-Path $config 'widgets\avodahrwx.displays'
+    'avodahrwx.catelier' = $config
 }
 
 if (Test-Path $dist) {

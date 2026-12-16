@@ -95,4 +95,4 @@ The repository's `catelier` folder is the config addon. Link it into your config
   and `tools\watch-addons.ps1` keeps the copies current while you edit. The tests check that the copies match.
 - The komorebi and GlazeWM widgets, Purrlescence and Taboret live here.
 - `node --test tests/*.test.js` runs the tests, including a compile of every QML file against YASB.
-- `tools\build-addons.ps1` builds one ZIP per addon into `dist`, for yasb-addons.
+- `tools\build-addons.ps1` builds Catelier's ZIP into `dist`, for yasb-addons.
