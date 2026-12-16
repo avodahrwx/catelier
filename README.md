@@ -1,6 +1,6 @@
 # Catelier
 
-![The Catelier bar: launcher, workspaces and window pills on the left, the time in the center, and media, metrics, controls, status and power pills on the right](images/catelier.png)
+![The Catelier bar: launcher, workspaces and window pills on the left, the time in the center, and media, metrics, controls, status and power pills on the right](.github/media/full/bar-primary-full.png)
 
 Catelier is a [Catppuccin](https://catppuccin.com/) bar for [YASB](https://github.com/amnweb/yasb) 3 on Windows: a theme, a layout and the widgets to fill it. It's compact, shows a lot at a glance, and stays out of your way while you work. It comes in all four flavors with your choice of accent, and works with [komorebi](https://github.com/LGUG2Z/komorebi), [GlazeWM](https://github.com/glzr-io/glazewm), or neither.
 
@@ -25,10 +25,10 @@ Every widget uses the mouse the same way. Left click opens its popup, right clic
 The primary monitor gets the full bar. Other monitors get a slim one with the launcher, workspaces, window and time.
 
 <p>
-  <img src="images/drives.png" height="200" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
-  <img src="images/komorebi.png" height="200" alt="The komorebi layout menu: a small drawing and the name of each layout, the current one checked">
-  <img src="images/calendar.png" height="200" alt="The calendar popup">
-  <img src="images/controls.png" height="200" alt="The control center: quick settings, volume and brightness sliders, and the power plan">
+  <img src=".github/media/drives.png" height="300" alt="The Drives popup: each disk with its health, temperature and wear, and a usage bar for each of its volumes">
+  <img src=".github/media/displays.png" height="300" alt="The Displays popup: layout tiles for Extended, Mirrored and each monitor alone, and each monitor's brightness and display settings">
+  <img src=".github/media/prefs.png" height="300" alt="The Prefs panel: flavor, accent and translucency, the bar's corners, density and border, and collapsed sections for Displays and Drives">
+  <img src=".github/media/control-center.png" height="300" alt="The control center: quick settings, volume and brightness sliders, and the power plan">
 </p>
 
 ## Install
@@ -43,13 +43,11 @@ yasbc addons install avodahrwx.catelier
 
 This replaces your config folder. YASB saves the old one first, as a ZIP in `%USERPROFILE%\.config\yasb-backups`.
 
-Each part is also an addon of its own, if you'd rather use it with your own bar: the theme `avodahrwx.purrlescence`, the layout `avodahrwx.taboret`, and the widgets `avodahrwx.komorebi` and `avodahrwx.glazewm`.
-
 ## Make it yours
 
 Start with Prefs, the dots button at the right end of the bar. It holds the flavor, accent, translucency, corners, spacing and border, and the settings of widgets that support it, such as [Drives](https://github.com/avodahrwx/yasb-addons-drives) and [Displays](https://github.com/avodahrwx/yasb-addons-displays). Your choices are saved in `%LOCALAPPDATA%\YASB\data\avodahrwx.prefs`, where updates never touch them.
 
-To rearrange the bar, edit `config.yaml`. Each pill lists its widgets by name, so you can move a widget to another pill or delete it. The `wm` pill holds `avodahrwx.komorebi`; on both bars, put `avodahrwx.glazewm` there for GlazeWM, or `WindowsDesktops` for neither. The komorebi and GlazeWM widgets hide themselves when their window manager isn't running.
+To rearrange the bar, edit `config.yaml`. Each pill lists its widgets by name, so you can move a widget to another pill or delete it. The `wm` pill holds `avodahrwx.komorebi`; on both bars, put `avodahrwx.glazewm` there for GlazeWM, or `WindowsDesktops` for neither. The komorebi and GlazeWM widgets hide themselves when their window manager isn't running. I use komorebi, so the GlazeWM widget hasn't been tested with GlazeWM running; expect rough edges.
 
 To change a widget's options, wrap it in a widget of your own that overrides only what you change. Updating Catelier replaces its files but leaves yours alone. To give the launcher a hotkey, for example, save this as `widgets\MyLaunchpad\MyLaunchpad.qml` and put `MyLaunchpad` in place of `Launchpad` in `config.yaml`:
 
